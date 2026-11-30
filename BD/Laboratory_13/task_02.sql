@@ -1,0 +1,23 @@
+CREATE TABLE T_INTERVAL (
+    id          NUMBER NOT NULL,
+    event_date  DATE NOT NULL,
+    description VARCHAR2(100)
+) PARTITION BY RANGE (event_date)
+    INTERVAL (NUMTOYMINTERVAL(1, 'MONTH'))
+    (
+        PARTITION p_initial VALUES LESS THAN (TO_DATE('2025-01-01', 'YYYY-MM-DD'))
+    );
+
+
+INSERT INTO T_INTERVAL VALUES (1, TO_DATE('2024-12-15', 'YYYY-MM-DD'), '12 2024');
+INSERT INTO T_INTERVAL VALUES (2, TO_DATE('2025-01-10', 'YYYY-MM-DD'), '1 2025');
+INSERT INTO T_INTERVAL VALUES (3, TO_DATE('2025-04-20', 'YYYY-MM-DD'), '4 2025');
+COMMIT;
+
+
+SELECT partition_name, high_value, interval
+    FROM user_tab_partitions
+    WHERE table_name = 'T_INTERVAL';
+    
+    
+DROP TABLE T_INTERVAL PURGE;
