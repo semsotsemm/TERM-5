@@ -194,10 +194,10 @@ DWORD WINAPI BroadcastEchoServer(LPVOID lp_param)
     Contact* contact = (Contact*)lp_param;
     StartService(contact);
     bool connected = false;
+
     {
         lock_guard<mutex> lock(broadcast_mutex);
-        if (ReadCounter(contact->finish_reason) == DONE &&
-            SendLine(contact->client_socket, "OK " + to_string(contact->service_timeout)))
+        if (ReadCounter(contact->finish_reason) == DONE && SendLine(contact->client_socket, "OK " + to_string(contact->service_timeout)))
         {
             broadcast_clients.push_back(contact);
             connected = true;
@@ -230,6 +230,7 @@ DWORD WINAPI BroadcastEchoServer(LPVOID lp_param)
         lock_guard<mutex> lock(broadcast_mutex);
         broadcast_clients.remove(contact);
     }
+
     FinishService(contact, request != "stop");
     return 0;
 }

@@ -653,8 +653,7 @@ ULONGLONG GetDeadline(const string& reply, const string& prefix)
 
 void RunBroadcastEcho(SOCKET socket, string& pending, ConsoleStatus& status, ULONGLONG deadline)
 {
-    cout << "Сервис 'broadcast_echo' запущен. Сообщения получают остальные участники.\n"
-         << "Введите текст и нажмите Enter. Для завершения введите stop.\n" << flush;
+    cout << "Сервис 'broadcast_echo' запущен. Сообщения получают остальные участники.\n" << "Введите текст и нажмите Enter. Для завершения введите stop.\n" << flush;
     while (true)
     {
         string message = ReadInput(socket, pending, status, deadline, "Сообщение> ", true);
