@@ -1,0 +1,10 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="D:/WorkSpace/TERM-5/SP/Laboratory_04/OS_12/OS12_02/OS12_02.vcxproj" Id="30d12888-e11c-46ae-a3ca-fa0bd39666c8" />
+  <Project Path="D:/WorkSpace/TERM-5/SP/Laboratory_04/OS_12/OS12_04/OS12_04.vcxproj" Id="a12bb3f0-8d6e-4175-98a4-d3f0f3666195" />
+  <Project Path="D:/WorkSpace/TERM-5/SP/Laboratory_04/OS_12/OS12_LIB/OS12_LIB.vcxproj" Id="d3508402-7c7d-43a0-8bd7-3f86030139e6" />
+  <Project Path="D:/WorkSpace/TERM-5/SP/Laboratory_04/OS_12/OS_12COM/OS_12COM.vcxproj" Id="64a55977-531a-4cdb-add8-4f3ca36addf7" />
+</Solution>

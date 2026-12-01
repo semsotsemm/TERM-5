@@ -9,8 +9,8 @@ static HRESULT SetKeyAndValue(const std::wstring& keyPath, const wchar_t* name, 
 {
     HKEY key = nullptr;
     const std::wstring fullPath = classesKey + keyPath;
-    LONG status = RegCreateKeyExW(HKEY_CURRENT_USER, fullPath.c_str(), 0, nullptr,
-        REG_OPTION_NON_VOLATILE, KEY_SET_VALUE, nullptr, &key, nullptr);
+    LONG status = RegCreateKeyExW(HKEY_CURRENT_USER, fullPath.c_str(), 0, nullptr, REG_OPTION_NON_VOLATILE, KEY_SET_VALUE, nullptr, &key, nullptr);
+
     if (status != ERROR_SUCCESS)
     {
         return HRESULT_FROM_WIN32(status);
@@ -26,16 +26,15 @@ static HRESULT SetKeyAndValue(const std::wstring& keyPath, const wchar_t* name, 
 static HRESULT DeleteRegistryKey(const std::wstring& keyPath)
 {
     const LONG status = RegDeleteTreeW(HKEY_CURRENT_USER, (classesKey + keyPath).c_str());
-    return status == ERROR_FILE_NOT_FOUND || status == ERROR_PATH_NOT_FOUND
-        ? S_OK : HRESULT_FROM_WIN32(status);
+    return status == ERROR_FILE_NOT_FOUND || status == ERROR_PATH_NOT_FOUND ? S_OK : HRESULT_FROM_WIN32(status);
 }
 
 
-HRESULT RegisterServer(HMODULE moduleHandle, const CLSID& clsid, const wchar_t* friendlyName,
-    const wchar_t* verIndProgId, const wchar_t* progId)
+HRESULT RegisterServer(HMODULE moduleHandle, const CLSID& clsid, const wchar_t* friendlyName, const wchar_t* verIndProgId, const wchar_t* progId)
 {
     wchar_t modulePath[32768] = {};
     const DWORD length = GetModuleFileNameW(moduleHandle, modulePath, ARRAYSIZE(modulePath));
+    
     if (length == 0 || length >= ARRAYSIZE(modulePath))
     {
         return HRESULT_FROM_WIN32(length == 0 ? GetLastError() : ERROR_INSUFFICIENT_BUFFER);
@@ -57,7 +56,9 @@ HRESULT RegisterServer(HMODULE moduleHandle, const CLSID& clsid, const wchar_t* 
         std::wstring path;
         const wchar_t* name;
         const wchar_t* value;
-    } entries[] = {
+    } 
+
+    entries[] = {
         {clsidKey, nullptr, friendlyName},
         {serverKey, nullptr, modulePath},
         {serverKey, L"ThreadingModel", L"Apartment"},
@@ -91,8 +92,7 @@ HRESULT UnregisterServer(const CLSID& clsid, const wchar_t* verIndProgId, const 
     }
 
     HRESULT result = S_OK;
-    for (const auto& key : {std::wstring(L"CLSID\\") + clsidString,
-        std::wstring(verIndProgId), std::wstring(progId)})
+    for (const auto& key : {std::wstring(L"CLSID\\") + clsidString, std::wstring(verIndProgId), std::wstring(progId)})
     {
         const HRESULT status = DeleteRegistryKey(key);
         if (FAILED(status) && SUCCEEDED(result))
