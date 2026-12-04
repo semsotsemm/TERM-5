@@ -3,9 +3,9 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Lab-07a/Lab-07a.vcxproj" />
-  <Project Path="Lab-07b/Lab-07b.vcxproj" />
-  <Project Path="Lab-07c/Lab-07c.vcxproj" />
-  <Project Path="Lab-07d/Lab-07d.vcxproj" />
-  <Project Path="Lab-07x/Lab-07x.vcxproj" />
+  <Project Path="Lab-07a/Lab-07a.vcxproj" Id="682ce48d-c979-4df5-aed2-3d34fe7c5a7d" />
+  <Project Path="Lab-07b/Lab-07b.vcxproj" Id="859fe74d-3184-485c-9bbc-f1b636d14d07" />
+  <Project Path="Lab-07c/Lab-07c.vcxproj" Id="fe7a785c-79b5-44df-8753-698bbfe80fd9" />
+  <Project Path="Lab-07d/Lab-07d.vcxproj" Id="a73993c0-5ec2-46a6-94aa-6f6ee352f59e" />
+  <Project Path="Lab-07x/Lab-07x.vcxproj" Id="150db03f-764d-4c39-b56d-0d7631aa97fc" />
 </Solution>
