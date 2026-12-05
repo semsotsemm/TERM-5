@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "async": "^3.2.6",
+    "rpc-websockets": "^10.0.2",
+    "ws": "^8.23.1"
+  }
+}

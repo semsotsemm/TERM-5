@@ -173,12 +173,9 @@ namespace
             return;
         }
 
-        dc.TextOutW(24, 15, L"Кривые Безье по рисунку 14.5");
-        dc.TextOutW(24, 36, L"Синяя линия — кривая. Серый пунктир — опорная ломаная.");
         const int middle = client_rect.Width() / 2;
         DrawBezierPlot(dc, CRect(57, 94, middle - 31, plot_bottom), bezier[0], L"а) Квадратичная кривая");
-        DrawBezierPlot(dc, CRect(middle + 43, 94, client_rect.right - 35, plot_bottom),
-            bezier[1], L"б) Кубическая кривая");
+        DrawBezierPlot(dc, CRect(middle + 43, 94, client_rect.right - 35, plot_bottom), bezier[1], L"б) Кубическая кривая");
     }
 }
 
