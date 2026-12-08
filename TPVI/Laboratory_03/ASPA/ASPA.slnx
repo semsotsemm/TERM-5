@@ -1,7 +1,3 @@
 <Solution>
-  <Configurations>
-    <Platform Name="x64" />
-    <Platform Name="x86" />
-  </Configurations>
-  <Project Path="ASPA0010_1/ASPA0010_1.vcxproj" />
+  <Project Path="ASPA0010_1/ASPA0010_1.csproj" />
 </Solution>

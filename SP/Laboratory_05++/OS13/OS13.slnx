@@ -1,0 +1,14 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="OS13_CREATE/OS13_CREATE.vcxproj" Id="f806b82f-a0b3-4ddf-bf77-0019860678b8" />
+  <Project Path="OS13_HTCOM/OS13_HTCOM.vcxproj" Id="6b3ab70f-c9e6-47d9-826d-f7009e51ed4e" />
+  <Project Path="OS13_HTCOM_LIB/OS13_HTCOM_LIB.vcxproj" Id="7fc83bfd-c5b0-435a-9fba-9f83ebd9d018" />
+  <Project Path="OS13_START/OS13_START.vcxproj" Id="fe175228-14ee-4f3c-ab80-4d2e88e1ee14" />
+  <Project Path="OS13_STOP/OS13_STOP.vcxproj" Id="af01ab30-1e38-4f9a-9f90-cd58dba4dc33" />
+  <Project Path="OS_0402/OS_0402.vcxproj" Id="9f62f3a5-d4fb-4bc7-8abc-95c67a1e9a75" />
+  <Project Path="OS_0403/OS_0403.vcxproj" Id="30fbfc6b-9c80-4978-abd3-89202e3de26e" />
+  <Project Path="OS_0404/OS_0404.vcxproj" Id="1f7bb245-8d4f-48dd-a38a-408d2b5fd25b" />
+</Solution>
