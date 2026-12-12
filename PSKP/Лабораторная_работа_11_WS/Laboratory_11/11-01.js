@@ -1,47 +1,45 @@
+const ws = require("ws");
 const fs = require("fs");
 const path = require("path");
-const WebSocket = require("ws");
 
 
-const WS_PORT = 4000;
-const UPLOAD_DIR = path.join(__dirname, "upload");
-
-
-fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-
-
-const ws_server = new WebSocket.Server({
-    port: WS_PORT,
-    host: "localhost"
+const PORT = 4000;
+const ROOT_DIR = __dirname;
+const getTime = () => {
+    return new Date().toLocaleTimeString("ru-RU");
+};
+const server = new ws.Server({
+    port: PORT,
+    host: "127.0.0.1",
+    path: "/"
 });
 
-
-let fileCounter = 0;
-
-
-ws_server.on("connection", (ws, req) => {
-    const url = new URL(req.url, `http://${req.headers.host}`);
-    const rawName = url.searchParams.get("filename") || `file_${++fileCounter}.txt`;
-    const fileName = path.basename(rawName);
-    const filePath = path.join(UPLOAD_DIR, fileName);
+console.log(`[${getTime()}] Server: Сервер запущен.`);
 
 
-    const duplex = WebSocket.createWebSocketStream(ws);
-    const writeStream = fs.createWriteStream(filePath);
-    duplex.pipe(writeStream);
+server.on("connection", (client_socket) => {
+    fs.mkdirSync(path.join(ROOT_DIR, "upload"), {recursive: true});
 
+    client_socket.on("message", (data) => {
+        console.log(`[${getTime()}] Server: Поступил новый запрос от клиента.`);
 
-    writeStream.on("finish", () => {
-        console.log(`Файл сохранён: ${filePath}`);
+        let file_path = path.join(ROOT_DIR, "upload", `file_${Date.now()}.txt`);
+
+        fs.writeFile(file_path, data, (error) => {
+            if (error)
+            {
+                console.log(`[${getTime()}] Server: Ошибка при сохранении файла: ${error.message}.`);
+            }
+            else
+            {
+                console.log(`[${getTime()}] Server: Файл успешно сохранен.`);
+                client_socket.send("Файл сохранен");
+                console.log(`[${getTime()}] Server: Клиент успешно обработан.`);
+            }
+        });
     });
 
-    writeStream.on("error", (err) => {
-        console.error("Ошибка записи файла:", err.message);
-    });
-
-    duplex.on("error", (err) => {
-        console.error("Ошибка WS-потока:", err.message);
+    client_socket.on("error", (error) => {
+        console.error(`О[${getTime()}] Server: Ошибка: ${error.message}.`);
     });
 });
-
-console.log(`WS-сервер запущен на ws://localhost:${WS_PORT}`);

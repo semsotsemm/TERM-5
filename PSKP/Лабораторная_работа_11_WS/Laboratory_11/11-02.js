@@ -1,51 +1,65 @@
-const fs = require("fs");
+const ws = require("ws");
 const path = require("path");
-const WebSocket = require("ws");
+const fs = require("fs");
 
 
-const WS_PORT = 4000;
-const DOWNLOAD_DIR = path.join(__dirname, "download");
-
-
-fs.mkdirSync(DOWNLOAD_DIR, { recursive: true });
-
-
-const wss = new WebSocket.Server({
-    port: WS_PORT,
-    host: "localhost"
+const PORT = 4000;
+const ROOT_DIR = __dirname;
+const argv = process.argv.slice(2);
+const getTime = () => {
+    return new Date().toLocaleTimeString("ru-RU");
+};
+const server = new ws.Server({
+    port: PORT,
+    host: "127.0.0.1",
+    path: "/"
 });
+console.log(`[${getTime()}] Server: Сервер создан.`);
 
 
-wss.on("connection", (ws, req) => {
-    const url = new URL(req.url, `http://${req.headers.host}`);
-    const rawName = url.searchParams.get("filename") || "MyFile.txt";
-    const fileName = path.basename(rawName);
-    const filePath = path.join(DOWNLOAD_DIR, fileName);
 
-    if (!fs.existsSync(filePath))
+server.on("connection", (client_socket) => {
+    console.log(`[${getTime()}] Server: Клиент подключен.`);
+    let file_name;
+
+    if (!argv[0])
     {
-        console.error(`Файл не найден: ${filePath}`);
-        ws.close(1008, "File not found");
-        return;
+        console.log(`[${getTime()}] Server: В качестве имени файла выбрано случайное имя файла.`);
+        const files = fs.readdirSync("download");
+        if (files.length === 0)
+        {
+            console.log(`[${getTime()}] Server: Директория download пуста.`);
+            client_socket.send(`Директория download пуста.`);
+            client_socket.close();
+            return;
+        }
+        else
+        {
+            file_name = path.join(ROOT_DIR, "download",  files[0]);
+        }
+    }
+    else
+    {
+        console.log(`[${getTime()}] Server: Имя файла получено из аргументов командной строки.`);
+        file_name = path.join(ROOT_DIR, "download", argv[0]);
     }
 
-
-    const duplex = WebSocket.createWebSocketStream(ws);
-    const readStream = fs.createReadStream(filePath);
-    readStream.pipe(duplex);
-
-
-    readStream.on("end", () => {
-        console.log(`Файл отправлен клиенту: ${fileName}`);
+    fs.readFile(file_name, (err, data) => {
+        if (err)
+        {
+            console.log(`[${getTime()}] Server: Ошибка при чтении файла: ${err}.`);
+        }
+        else
+        {
+            client_socket.send(data);
+        }
     });
 
-    readStream.on("error", (err) => {
-        console.error("Ошибка чтения файла:", err.message);
-    });
-
-    duplex.on("error", (err) => {
-        console.error("Ошибка WS-потока:", err.message);
-    });
+    client_socket.on("error", (err) => {
+        console.log(`[${getTime()}] Server: Клиент оборвал соединение, ошибка: ${err}.`);
+    })
 });
 
-console.log(`WS-сервер запущен на ws://localhost:${WS_PORT}`);
+server.on("error", (err) => {
+    console.log(`[${getTime()}] Server: Ошибка: ${err}.`);
+});

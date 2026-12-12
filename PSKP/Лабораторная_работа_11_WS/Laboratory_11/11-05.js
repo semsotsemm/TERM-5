@@ -59,6 +59,7 @@ server.register("fib", (params) => {
     return result;
 }).protected();
 
+
 server.register("fact", (params) => {
     const n = Number(params[0]);
     if (!Number.isInteger(n) || n < 0)

@@ -1,42 +1,30 @@
+const ws = require("ws");
 const fs = require("fs");
 const path = require("path");
-const WebSocket = require("ws");
 
+const PORT = 4000;
+const client = new ws(`ws://127.0.0.1:${PORT}`);
+const getTime = () => new Date().toLocaleTimeString("ru-RU");
 
-const fileName = path.basename(process.argv[2] || "MyFile.txt");
-const savePath = path.join(__dirname, fileName);
+client.on("open", () => {
+    console.log(`[${getTime()}] Client: Соединение установлено.`);
+});
 
-
-const ws = new WebSocket(`ws://localhost:4000/?filename=${encodeURIComponent(fileName)}`);
-
-
-ws.on("open", () => {
-    const duplex = WebSocket.createWebSocketStream(ws);
-    const writeStream = fs.createWriteStream(savePath);
-    duplex.pipe(writeStream);
-
-
-    writeStream.on("finish", () => {
-        console.log(`Файл скачан и сохранён: ${savePath}`);
-    });
-
-    writeStream.on("error", (err) => {
-        console.error("Ошибка записи файла:", err.message);
-    });
-
-    duplex.on("error", (err) => {
-        console.error("Ошибка WS-потока:", err.message);
+client.on("message", (data) => {
+    const save_path = path.join(__dirname, `downloaded_${Date.now()}.txt`);
+    fs.writeFile(save_path, data, (err) => {
+        if (err)
+        {
+            console.error(`[${getTime()}] Client: Ошибка записи: ${err.message}`);
+        }
+        else
+        {
+            console.log(`[${getTime()}] Client: Файл получен и сохранен: ${save_path}`);
+        }
+        client.close();
     });
 });
 
-
-ws.on("close", (code, reason) => {
-    if (code === 1008) {
-        console.error(`Сервер отклонил запрос: ${reason.toString()}`);
-    }
-});
-
-
-ws.on("error", (err) => {
-    console.error("Ошибка подключения:", err.message);
+client.on("error", (err) => {
+    console.error(`[${getTime()}] Client: Ошибка:`, err);
 });
