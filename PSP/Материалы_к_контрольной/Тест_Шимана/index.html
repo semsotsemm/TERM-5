@@ -1,0 +1,2217 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#111113" id="meta-theme-color" />
+  <title>Сети и протоколы — тренажёр</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root,
+    html[data-theme="dark"] {
+      --bg: #111113;
+      --surface: #18181B;
+      --surface-2: #222226;
+      --surface-hover: #2A2A2F;
+      --surface-btn-grad: linear-gradient(180deg, #2B2B30 0%, #212125 100%);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --specular: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --text: #F2F2F4;
+      --text-2: #A1A1AA;
+      --text-3: #71717A;
+      --btn-primary-bg: #D8D8DE;
+      --btn-primary-hover: #E3E3E8;
+      --btn-primary-fg: #121214;
+      --btn-primary-border: rgba(255, 255, 255, 0.28);
+      --btn-primary-specular: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      --accent: #D8D8DE;
+      --accent-fg: #121214;
+      --accent-soft: rgba(216, 216, 222, 0.10);
+      --accent-border: rgba(216, 216, 222, 0.28);
+      --mirror-line: #8F8F99;
+      --good: #34D399;
+      --good-bg: rgba(52, 211, 153, 0.10);
+      --good-border: rgba(52, 211, 153, 0.30);
+      --bad: #F27474;
+      --bad-bg: rgba(242, 116, 116, 0.10);
+      --bad-border: rgba(242, 116, 116, 0.30);
+      --warn: #E8B85A;
+      --warn-bg: rgba(232, 184, 90, 0.10);
+      --warn-border: rgba(232, 184, 90, 0.30);
+      --shadow: none;
+      --nav-bg: rgba(17, 17, 19, 0.92);
+      --cover-wash: linear-gradient(180deg, #1E1E22 0%, #18181B 100%);
+    }
+
+    html[data-theme="light"] {
+      --bg: #F6F3EB;
+      --surface: #FFFDFA;
+      --surface-2: #EFECE3;
+      --surface-hover: #E6E2D6;
+      --surface-btn-grad: linear-gradient(180deg, #F6F3EB 0%, #EDE9DF 100%);
+      --border: rgba(24, 24, 27, 0.09);
+      --border-strong: rgba(24, 24, 27, 0.17);
+      --specular: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --text: #18181B;
+      --text-2: #52525B;
+      --text-3: #71717A;
+      --btn-primary-bg: #27272A;
+      --btn-primary-hover: #323236;
+      --btn-primary-fg: #F6F3EB;
+      --btn-primary-border: rgba(24, 24, 27, 0.25);
+      --btn-primary-specular: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --accent: #27272A;
+      --accent-fg: #F6F3EB;
+      --accent-soft: rgba(39, 39, 42, 0.08);
+      --accent-border: rgba(39, 39, 42, 0.24);
+      --mirror-line: #71717A;
+      --good: #1F8A5B;
+      --good-bg: rgba(31, 138, 91, 0.10);
+      --good-border: rgba(31, 138, 91, 0.30);
+      --bad: #C43B3B;
+      --bad-bg: rgba(196, 59, 59, 0.09);
+      --bad-border: rgba(196, 59, 59, 0.30);
+      --warn: #9E680A;
+      --warn-bg: rgba(158, 104, 10, 0.10);
+      --warn-border: rgba(158, 104, 10, 0.30);
+      --shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+      --nav-bg: rgba(246, 243, 235, 0.92);
+      --cover-wash: linear-gradient(180deg, #FFFDFA 0%, #F9F6EE 100%);
+    }
+
+    :root {
+      --font-sans: "Golos Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --r-card: 20px;
+      --r-ctl: 10px;
+      --r-tag: 6px;
+      --nav-h: 60px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.48;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px);
+    }
+
+    body.in-quiz {
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+
+    .app {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top)) 16px 16px;
+    }
+
+    .hidden { display: none !important; }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Typography — 3 clear levels, weights 400..600 */
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    p { margin: 0; }
+    .subtext { font-size: 14px; color: var(--text-2); line-height: 1.45; }
+    .caption { font-size: 13px; color: var(--text-3); line-height: 1.4; }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--specular);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      flex: 0 0 28px;
+    }
+
+    .theme-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--r-ctl);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--specular), var(--shadow);
+      color: var(--text-2);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .theme-btn:hover { background: var(--surface-2); color: var(--text); }
+    .theme-btn:active { transform: scale(0.98); }
+
+    /* Cards & spacing (4px scale, 20px section gaps, 20px card padding) */
+    .section { margin-bottom: 20px; }
+    .section:last-child { margin-bottom: 0; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-card);
+      padding: 20px;
+      box-shadow: var(--specular), var(--shadow);
+    }
+
+    .cover-hero {
+      background: var(--cover-wash);
+      border-color: var(--border-strong);
+    }
+
+    .cover-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: var(--r-tag);
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--surface-2);
+      color: var(--text-2);
+      border: 1px solid var(--border);
+      line-height: 1.25;
+    }
+    .tag.accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+    .tag.good {
+      background: var(--good-bg);
+      color: var(--good);
+      border-color: var(--good-border);
+    }
+    .tag.bad {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border-color: var(--bad-border);
+    }
+    .tag.warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: var(--warn-border);
+    }
+
+    .mastery-block {
+      margin-top: 16px;
+    }
+    .mastery-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .track {
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .track-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 4px;
+      transition: transform 220ms var(--ease);
+      transform-origin: left center;
+    }
+
+    .resume-card {
+      background: var(--surface);
+      border-color: var(--warn-border);
+    }
+
+    /* Buttons (hierarchy: 1 primary, secondary, ghost; nested radius 10px; min height 48px) */
+    .btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 16px;
+      border-radius: var(--r-ctl);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.3;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease);
+    }
+    .btn:active { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
+    .btn:focus-visible, .mode-row:focus-visible, .opt-btn:focus-visible, .icon-btn:focus-visible, .chip:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--btn-primary-bg);
+      border-color: var(--btn-primary-border);
+      box-shadow: var(--btn-primary-specular);
+      color: var(--btn-primary-fg);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--btn-primary-hover); }
+
+    .btn-secondary {
+      background: var(--surface-btn-grad);
+      border-color: var(--border);
+      box-shadow: var(--specular);
+      color: var(--text);
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-hover); }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-2);
+      min-height: 40px;
+      padding: 8px 12px;
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+      color: var(--bad);
+    }
+
+    /* Mode list */
+    .mode-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mode-row {
+      width: 100%;
+      min-height: 56px;
+      padding: 12px 16px;
+      border-radius: var(--r-ctl);
+      border: 1px solid var(--border);
+      background: var(--surface-btn-grad);
+      box-shadow: var(--specular);
+      color: var(--text);
+      font-family: var(--font-sans);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease);
+    }
+    .mode-row:hover:not(:disabled) { background: var(--surface-hover); }
+    .mode-row:active:not(:disabled) { transform: scale(0.99); }
+    .mode-row:disabled { opacity: 0.42; cursor: not-allowed; }
+    .mode-row.is-primary {
+      background: var(--btn-primary-bg);
+      border-color: var(--btn-primary-border);
+      box-shadow: var(--btn-primary-specular);
+      color: var(--btn-primary-fg);
+    }
+    .mode-row.is-primary:hover:not(:disabled) { background: var(--btn-primary-hover); }
+    .mode-row.is-primary .mode-sub {
+      color: var(--btn-primary-fg);
+      opacity: 0.72;
+    }
+    .mode-row.is-primary .ico { color: var(--btn-primary-fg); }
+    .mode-title { display: block; font-size: 15px; font-weight: 600; }
+    .mode-sub { display: block; font-size: 13px; color: var(--text-2); margin-top: 2px; font-weight: 400; }
+
+    .row { display: flex; gap: 8px; align-items: center; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-card);
+      padding: 16px;
+      box-shadow: var(--specular), var(--shadow);
+    }
+    .kpi-lbl {
+      font-size: 13px;
+      color: var(--text-2);
+      margin-bottom: 8px;
+    }
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 26px;
+      font-weight: 500;
+      line-height: 1.1;
+      color: var(--text);
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-3);
+      margin-top: 4px;
+    }
+
+    .ico {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+      color: var(--text-2);
+      display: inline-block;
+    }
+
+    .icon-btn {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: var(--r-ctl);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+
+    /* Quiz screen */
+    .quiz-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-progress-wrap {
+      height: 4px;
+      background: var(--surface-2);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .quiz-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 240ms var(--ease);
+    }
+
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .q-text {
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.42;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .q-img-wrap {
+      margin-bottom: 16px;
+    }
+    .q-img {
+      display: block;
+      width: 220px;
+      max-width: 100%;
+      border-radius: var(--r-ctl);
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+      background: #FFFDFA;
+      padding: 4px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 14px;
+      border-radius: var(--r-ctl);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.4;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), opacity 150ms var(--ease), transform 120ms var(--ease);
+    }
+    .opt-btn:hover:not(:disabled) { background: var(--surface-hover); }
+    .opt-btn:active:not(:disabled) { transform: scale(0.99); }
+    .opt-btn:disabled { cursor: default; }
+    .opt-btn.eliminated { opacity: 0.3; text-decoration: line-through; }
+    .opt-btn.selected {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+    .opt-btn.correct {
+      border-color: var(--good-border);
+      background: var(--good-bg);
+    }
+    .opt-btn.wrong {
+      border-color: var(--bad-border);
+      background: var(--bad-bg);
+    }
+    .opt-btn.missed {
+      border-color: var(--good-border);
+      border-style: dashed;
+      background: var(--good-bg);
+    }
+
+    .opt-mark {
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+    }
+    .opt-btn.multi .opt-mark { border-radius: 6px; }
+    .opt-btn.selected .opt-mark {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+    .opt-btn.correct .opt-mark {
+      border-color: var(--good);
+      background: var(--good);
+      color: #121214;
+    }
+    .opt-btn.wrong .opt-mark {
+      border-color: var(--bad);
+      background: var(--bad);
+      color: #121214;
+    }
+    .opt-btn.missed .opt-mark {
+      border-color: var(--good);
+      color: var(--good);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-2);
+      margin-bottom: 8px;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      border-radius: var(--r-ctl);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      outline: none;
+      transition: border-color 150ms var(--ease);
+    }
+    .text-input:focus { border-color: var(--accent); }
+
+    .hint-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--r-ctl);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: var(--r-ctl);
+      font-size: 14px;
+      border: 1px solid transparent;
+    }
+    .feedback.good {
+      background: var(--good-bg);
+      border-color: var(--good-border);
+    }
+    .feedback.bad {
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+    }
+
+    .action-bar {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Results & Review */
+    .result-head {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .ring-svg {
+      width: 88px;
+      height: 88px;
+      flex: 0 0 88px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .chip {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--r-ctl);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-2);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-fg);
+      font-weight: 600;
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .review-item {
+      padding: 14px;
+      border-radius: var(--r-ctl);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--border-strong);
+    }
+    .review-item.good { border-left-color: var(--good); }
+    .review-item.bad { border-left-color: var(--bad); }
+
+    /* Analytics: Topics + History + Ember-style chart */
+    .topic-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .topic-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .history-item {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--r-ctl);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-sans);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease);
+    }
+    .history-item:hover { background: var(--surface-hover); }
+
+    /* Ember chart & series legend */
+    .chart-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .chart-big {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 28px;
+      font-weight: 500;
+      line-height: 1.1;
+      color: var(--text);
+      margin-top: 6px;
+    }
+    .chart-delta {
+      font-size: 13px;
+      margin-top: 6px;
+      color: var(--good);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .chart-tabs {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .chart-tab {
+      height: 28px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-3);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .chart-tab.active {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+    .legend-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .legend-row {
+      height: 34px;
+      padding: 0 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+    }
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-2);
+      min-width: 0;
+    }
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex: 0 0 8px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      z-index: 50;
+    }
+    .nav-inner {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+    }
+    .nav-btn {
+      flex: 1;
+      height: var(--nav-h);
+      background: none;
+      border: none;
+      color: var(--text-3);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: color 150ms var(--ease);
+    }
+    .nav-btn .ico { color: var(--text-3); }
+    .nav-btn.active { color: var(--text); }
+    .nav-btn.active .ico { color: var(--accent); }
+
+    /* Modal for image zoom */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 10, 14, 0.88);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal img {
+      max-width: 100%;
+      max-height: 82vh;
+      border-radius: var(--r-ctl);
+      background: #FFFDFA;
+      padding: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- TOP BAR (Home & Analytics) -->
+    <header id="app-topbar" class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="6" r="2.5"></circle>
+            <circle cx="18" cy="6" r="2.5"></circle>
+            <circle cx="12" cy="18" r="2.5"></circle>
+            <path d="M8.2 7.5 11 15.6M15.8 7.5 13 15.6M8.5 6h7"></path>
+          </svg>
+        </span>
+        <span>Тест · Сети и протоколы</span>
+      </div>
+      <button id="theme-toggle" class="theme-btn" type="button" onclick="toggleTheme()" aria-label="Переключить тему">
+        <span id="theme-ico" style="display:inline-flex;"></span>
+        <span id="theme-label">Светлая</span>
+      </button>
+    </header>
+
+    <!-- HOME VIEW -->
+    <main id="view-home">
+      <div class="card cover-hero section">
+        <div class="cover-meta">
+          <span class="tag accent mono">63 вопроса</span>
+          <span class="caption mono">10 дублей убрано</span>
+        </div>
+        <h1>Подготовка к тесту по сетям</h1>
+        <p class="subtext">Вопросы из двух билетов собраны без повторов, варианты ответа перемешиваются при каждом показе.</p>
+
+        <div class="mastery-block">
+          <div class="mastery-head">
+            <span class="caption">Освоено тем и вопросов</span>
+            <span id="home-mastered" class="mono caption" style="color:var(--text);">0 / 63</span>
+          </div>
+          <div class="track">
+            <div id="home-mastered-bar" class="track-fill" style="transform:scaleX(0);"></div>
+          </div>
+          <div id="home-recovered" class="caption hidden" style="margin-top:8px;color:var(--good);"></div>
+        </div>
+      </div>
+
+      <div id="resume-box" class="card resume-card section hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
+          <div>
+            <h3>Незавершённая попытка</h3>
+            <div id="resume-desc" class="caption mono" style="margin-top:4px;"></div>
+          </div>
+          <span class="tag warn">Пауза</span>
+        </div>
+        <div class="row">
+          <button class="btn btn-primary" style="flex:2;" onclick="resumeSession()">Продолжить</button>
+          <button class="btn btn-secondary" style="flex:1;" onclick="discardSession()">Сбросить</button>
+        </div>
+      </div>
+
+      <div class="card section">
+        <h2>Выбрать режим</h2>
+        <div class="mode-list">
+          <button class="mode-row is-primary" onclick="startQuiz('all')">
+            <div>
+              <span class="mode-title">Все 63 вопроса</span>
+              <span class="mode-sub">Случайный порядок без повторов и разбор в конце</span>
+            </div>
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+
+          <button class="mode-row" onclick="startQuiz('quick')">
+            <div>
+              <span class="mode-title">Короткая сессия · 20 вопросов</span>
+              <span class="mode-sub">В приоритете вопросы с прошлыми ошибками</span>
+            </div>
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+
+          <button id="btn-mistakes" class="mode-row" onclick="startQuiz('mistakes')">
+            <div>
+              <span class="mode-title">Работа над ошибками · <span id="mistakes-count" class="mono">0</span></span>
+              <span class="mode-sub">Только вопросы, где последний ответ был неверным</span>
+            </div>
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+
+          <button class="mode-row" onclick="startQuiz('endless')">
+            <div>
+              <span class="mode-title">Случайный поток</span>
+              <span class="mode-sub">Бесконечная тренировка с мгновенной проверкой</span>
+            </div>
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="kpi-grid section">
+        <div class="kpi-card">
+          <div class="kpi-lbl">Завершено попыток</div>
+          <div id="home-attempts" class="kpi-val">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">Общая точность</div>
+          <div id="home-accuracy" class="kpi-val">—</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- QUIZ VIEW -->
+    <section id="view-quiz" class="hidden">
+      <div class="quiz-top">
+        <button class="icon-btn" onclick="pauseAndExit()">
+          <svg class="ico" style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6 6-6-6 6-6"/></svg>
+          <span>Выйти</span>
+        </button>
+        <div id="quiz-counter" class="mono" style="font-size:14px;font-weight:500;">1 / 63</div>
+        <div class="row">
+          <span id="quiz-good" class="tag good mono">0</span>
+          <span id="quiz-bad" class="tag bad mono">0</span>
+        </div>
+      </div>
+
+      <div class="quiz-progress-wrap">
+        <div id="quiz-progress" class="quiz-progress-bar"></div>
+      </div>
+
+      <div class="card">
+        <div class="q-meta">
+          <span id="q-topic" class="tag">Тема</span>
+          <span id="q-type-badge" class="tag">Один ответ</span>
+        </div>
+
+        <div id="q-text" class="q-text"></div>
+
+        <div id="q-img-wrap" class="q-img-wrap hidden">
+          <img id="q-img" class="q-img" alt="Иллюстрация к вопросу" onclick="openImgModal()" />
+          <div class="caption" style="margin-top:6px;">Нажми на рисунок, чтобы увеличить</div>
+        </div>
+
+        <div id="q-options" class="options"></div>
+
+        <div id="q-text-wrap" class="hidden">
+          <label for="q-text-input" class="field-label">Твой ответ</label>
+          <input id="q-text-input" class="text-input" type="text" placeholder="Ответ" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        </div>
+
+        <div id="q-hint-box" class="hint-box hidden"></div>
+        <div id="q-feedback" class="feedback hidden"></div>
+
+        <div class="action-bar">
+          <button id="btn-submit" class="btn btn-primary hidden" onclick="submitAnswer()">Проверить</button>
+          <button id="btn-next" class="btn btn-primary hidden" onclick="nextQuestion()">Следующий вопрос</button>
+          <button id="btn-hint" class="btn btn-ghost" onclick="useHint()">Подсказка</button>
+          <button id="btn-finish-endless" class="btn btn-secondary hidden" onclick="finishEndless()">Завершить тренировку</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS VIEW -->
+    <section id="view-results" class="hidden">
+      <div class="card section">
+        <div class="result-head">
+          <svg class="ring-svg" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="var(--surface-2)" stroke-width="8" />
+            <circle id="res-ring" cx="50" cy="50" r="42" fill="none" stroke="var(--good)" stroke-width="8"
+              stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89"
+              transform="rotate(-90 50 50)" />
+            <text id="res-pct" x="50" y="55" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono, monospace" font-size="20" font-weight="500">0%</text>
+          </svg>
+          <div>
+            <h2 id="res-title" style="margin-bottom:4px;">Сессия завершена</h2>
+            <div id="res-sub" class="caption"></div>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="margin-bottom:16px;">
+          <div class="kpi-card" style="background:var(--surface-2);">
+            <div class="kpi-lbl">Верных ответов</div>
+            <div id="res-score" class="kpi-val" style="font-size:22px;">0 / 0</div>
+          </div>
+          <div class="kpi-card" style="background:var(--surface-2);">
+            <div class="kpi-lbl">Затрачено</div>
+            <div id="res-time" class="kpi-val" style="font-size:22px;">0с</div>
+          </div>
+        </div>
+
+        <div class="action-bar" style="margin-top:0;">
+          <button class="btn btn-primary" onclick="restartLastMode()">Пройти заново</button>
+          <button id="btn-retry-wrong" class="btn btn-secondary hidden" onclick="retrySessionWrong()">Отработать ошибки этой попытки</button>
+          <div class="row">
+            <button class="btn btn-secondary" style="flex:1;" onclick="showTab('analytics')">Аналитика</button>
+            <button class="btn btn-secondary" style="flex:1;" onclick="showTab('home')">На главную</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card section">
+        <h2>Разбор ответов</h2>
+        <div class="filter-tabs">
+          <button class="chip active" onclick="setReviewFilter('all', this)">Все</button>
+          <button class="chip" onclick="setReviewFilter('bad', this)">Ошибки</button>
+          <button class="chip" onclick="setReviewFilter('good', this)">Верные</button>
+        </div>
+        <div id="res-review-list" class="review-list"></div>
+      </div>
+    </section>
+
+    <!-- ANALYTICS VIEW -->
+    <section id="view-analytics" class="hidden">
+      <div class="kpi-grid section">
+        <div class="kpi-card">
+          <div class="kpi-lbl">Попыток</div>
+          <div id="an-attempts" class="kpi-val">0</div>
+          <div id="an-recovered" class="kpi-sub">Исправлено сам: 0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">Всего ответов</div>
+          <div id="an-answered" class="kpi-val">0</div>
+          <div class="kpi-sub">База: 63 вопроса</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">Точность</div>
+          <div id="an-acc" class="kpi-val">—</div>
+          <div class="kpi-sub">За всё время</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">Лучший результат</div>
+          <div id="an-best" class="kpi-val">—</div>
+          <div class="kpi-sub">Максимум за тест</div>
+        </div>
+      </div>
+
+      <div id="an-chart-card" class="card section">
+        <div class="chart-card-head">
+          <div>
+            <div class="caption">Освоение по разделам</div>
+            <div id="an-chart-big" class="chart-big">0 / 63</div>
+            <div id="an-chart-delta" class="chart-delta"></div>
+          </div>
+          <div id="an-chart-tabs" class="chart-tabs">
+            <button id="ctab-topics" class="chart-tab active" type="button" onclick="setChartMode('topics')">По темам</button>
+            <button id="ctab-attempts" class="chart-tab" type="button" onclick="setChartMode('attempts')">По попыткам</button>
+          </div>
+        </div>
+        <div id="an-chart"></div>
+        <div id="an-chart-legend" class="legend-list"></div>
+      </div>
+
+      <div class="card section">
+        <h2 style="margin-bottom:12px;">Точность по темам</h2>
+        <div id="an-topics" class="topic-list"></div>
+      </div>
+
+      <div class="card section">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+          <h3>Частые ошибки</h3>
+          <button id="btn-practice-hard" class="icon-btn hidden" onclick="startQuiz('mistakes')">Отработать</button>
+        </div>
+        <div id="an-hard" class="review-list"></div>
+      </div>
+
+      <div class="card section">
+        <h2 style="margin-bottom:12px;">История попыток</h2>
+        <div id="an-history" class="history-list"></div>
+      </div>
+
+      <button class="btn btn-danger" onclick="clearAllStats()">Сбросить статистику</button>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav id="bottom-nav" class="bottom-nav">
+    <div class="nav-inner">
+      <button id="nav-home" class="nav-btn active" onclick="showTab('home')">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+          <path d="M8 9h8M8 13h5"></path>
+        </svg>
+        <span>Тренажёр</span>
+      </button>
+      <button id="nav-analytics" class="nav-btn" onclick="showTab('analytics')">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 18V6M4 18h16M8 14l3-4 4 3 4-6"></path>
+        </svg>
+        <span>Аналитика</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- IMAGE MODAL -->
+  <div id="img-modal" class="modal hidden" onclick="closeImgModal()">
+    <img id="img-modal-src" alt="Увеличенное изображение" />
+    <div class="caption" style="margin-top:12px;color:#F4F1F8;">Нажми в любом месте, чтобы закрыть</div>
+  </div>
+
+  <script>
+    const QUESTIONS = [{"id": 1, "type": "text", "numeric": true, "topic": "Ethernet / OSI", "q": "Какая длина Ethernet MAC-адреса? (указать только число)", "answers": ["48"]}, {"id": 2, "type": "single", "topic": "Модель OSI", "q": "На каком уровне модели OSI/ISO проходит граница между аппаратным и программным обеспечением?", "options": ["Физический", "Сеансовый", "Сетевой", "Канальный"], "correct": [3]}, {"id": 3, "type": "single", "topic": "Основы сетей", "q": "Что относится к понятию «Хост»?", "options": ["устройство имеющее сетевой адаптер", "устройство имеющее IP-адрес", "компьютер", "устройство в сети Internet"], "correct": [0]}, {"id": 4, "type": "single", "topic": "Модель OSI", "q": "Чему соответствует определение «Программное обеспечение, реализующее подуровень LLC канального уровня»?", "options": ["Кадр", "DNS", "Драйвер", "DHCP"], "correct": [2]}, {"id": 5, "type": "single", "topic": "Основы сетей", "q": "Что такое сетевая служба?", "options": ["Программная реализация протоколов сетевого уровня", "Процессы запущенные на устройстве", "Программное обеспечение IP адресов", "Программное обеспечение маршрутизации пакетов в сети"], "correct": [0]}, {"id": 6, "type": "single", "topic": "Модель OSI", "q": "Сколько уровней в семиуровневой модели ISO/OSI?", "options": ["4", "7", "3", "5"], "correct": [1]}, {"id": 7, "type": "single", "topic": "Интернет-организации", "q": "Какая организация поддерживает сетевые протоколы Internet?", "options": ["ISOC - Internet Society", "IRTF - Internet Research Task Force", "IAB - Internet Architecture Board", "ISTF - Internet Societal Task Force", "IETF - Internet Engineering Task Force"], "correct": [4]}, {"id": 8, "type": "single", "topic": "TCP/IP", "q": "Сколько уровней в модели TCP/IP?", "options": ["4", "7", "3", "5"], "correct": [0]}, {"id": 9, "type": "single", "topic": "TCP/IP и UDP", "q": "Какое из свойств не относится к ненадежным протоколам?", "options": ["отсутствие механизмов обеспечения надежности", "отсутствие обработки соединений", "отсутствие буферизации", "UDP содержит средства, позволяющие разбивать сообщение на несколько пакетов"], "correct": [3]}, {"id": 10, "type": "single", "topic": "Веб-сервисы", "q": "Чему соответствует определение «XML-формат, который описывает состав веб-сервиса»?", "options": ["WSDL", "SOAP", "XLST", "UDDI"], "correct": [0]}, {"id": 11, "type": "single", "topic": "Модель OSI", "q": "Чему соответствует определение «Наборы правил и соглашений, описывающих процедуры взаимодействия каждого уровня модели с соседними уровнями»?", "options": ["Эталонная модель ISO/OSI", "Сетевой протокол", "Интерфейс взаимодействия", "Модель TCP/IP"], "correct": [1]}, {"id": 12, "type": "single", "topic": "Сокеты", "q": "Что является результатом функции RECV?", "options": ["Полученное сообщение", "Количество полученных байт", "Запись сообщения в буфер данных", "Чтение сообщения из буфера данных"], "correct": [1]}, {"id": 13, "type": "single", "topic": "Ethernet / OSI", "q": "Определение «Множественный доступ с контролем несущей и обнаружением коллизий (конфликтов)» соответствует понятию:", "options": ["CSMA/SSD", "CSMA/SD", "CSMA/CD", "CSMA/HDD", "CSMA/DVD"], "correct": [2]}, {"id": 14, "type": "single", "topic": "DHCP", "q": "Что не передаётся клиенту от сервера при выдаче IP-адреса по DHCP?", "options": ["IP-адрес", "Маска подсети", "IP-адрес сервера", "Срок аренды", "Символьное имя сервера"], "correct": [4]}, {"id": 15, "type": "single", "topic": "DHCP", "q": "Когда наступает второе состояние пролонгации срока аренды адреса, выданного клиенту по DHCP?", "options": ["1/2 срока", "7/8 срока", "3/4 срока", "5/6 срока", "2/3 срока"], "correct": [1]}, {"id": 16, "type": "single", "topic": "DHCP", "q": "Как называется сообщение, которым сервер устанавливает настройки клиенту на время аренды по DHCP?", "options": ["DHCPRELEASE", "DHCPACK", "DHCPNACK", "DHCPOFFER", "DHCPLECLINE"], "correct": [1]}, {"id": 17, "type": "single", "topic": "DHCP", "q": "Как называется первое сообщение, которое хост посылает в сеть для получения настроек по DHCP?", "options": ["DHCPDISCOVER", "DHCPOFFER", "DHCPACK", "DHCPRELEASE", "DHCPNACK"], "correct": [0]}, {"id": 18, "type": "single", "topic": "DHCP", "q": "На каких портах работают клиент и сервер DHCP?", "options": ["67 и 68", "53 и 52", "20 и 21", "73 и 74", "80 и 81"], "correct": [0]}, {"id": 19, "type": "single", "topic": "Почта и безопасность", "q": "Что соответствует определению ремайлер?", "options": ["сервер, автоматически отвечающий на приходящие электронные письма", "сервер, получающий сообщение электронной почты и переправляющий его по адресу, указанному отправителем, уничтожая информацию об отправителе", "названия сервера в лабораторной работе Mailslot", "все перечисленные варианты"], "correct": [1]}, {"id": 20, "type": "single", "topic": "Proxy / NAT / Firewall", "q": "Для чего НЕ используют PROXY-сервер?", "options": ["Кэширование данных", "Обеспечение доступа с компьютеров локальной сети в Интернет", "Обеспечение трансляции IP-адресов", "Сжатие данных", "Защита локальной сети от внешнего доступа"], "correct": [2]}, {"id": 21, "type": "multi", "topic": "Proxy / NAT / Firewall", "q": "В зависимости от уровня модели OSI, на каких уровнях функционируют брандмауэры?", "options": ["пакетный фильтр", "шлюз сеансового уровня", "шлюз прикладного уровня", "шлюз транспортного уровня", "шлюз физического уровня"], "correct": [0, 1, 2]}, {"id": 22, "type": "multi", "topic": "Proxy / NAT / Firewall", "q": "Что соответствует описанию «комплекс аппаратных или программных средств, осуществляющий контроль и фильтрацию проходящих через него сетевых пакетов в соответствии с заданными правилами»?", "options": ["Сетевой экран", "Межсетевой экран", "Firewall", "Brandmauer", "Ремайлер"], "correct": [0, 1, 2, 3]}, {"id": 23, "type": "multi", "topic": "Proxy / NAT / Firewall", "q": "Укажите все достоинства использования NAT:", "options": ["Позволяет сэкономить IP-адреса", "Позволяет предотвратить или ограничить обращение снаружи ко внутренним хостам", "Позволяет скрыть определённые внутренние сервисы внутренних хостов/серверов", "Все протоколы могут преодолеть NAT", "Пакеты передаются без каких-либо изменений от отправителя получателю"], "correct": [0, 1, 2]}, {"id": 24, "type": "text", "topic": "Proxy / NAT / Firewall", "q": "Назовите механизм в сетях TCP/IP, который позволяет преобразовывать IP-адреса из локальных в глобальные при передаче транзитных пакетов.", "answers": ["NAT"]}, {"id": 25, "type": "single", "topic": "Proxy / NAT / Firewall", "q": "Каких трансляций адресов NAT не существует?", "options": ["Статический NAT", "Динамический NAT", "Перегруженный NAT", "Маскарадинг", "Загруженный NAT"], "correct": [4]}, {"id": 26, "type": "text", "topic": "Формат сообщений Internet", "q": "Как называется процесс разбиения значения поля на несколько строк?", "answers": ["фальцовка"]}, {"id": 27, "type": "single", "topic": "Формат сообщений Internet", "q": "Чем разделяется имя поля заголовка и его значение в «Формате сообщений Internet»?", "options": ["-", ":", "пробел", "=", ":="], "correct": [1]}, {"id": 28, "type": "multi", "topic": "Формат сообщений Internet", "q": "Какие ограничения накладывает спецификация «Форматы сообщений Internet» на число символов в строке?", "options": ["998", "78", "425", "512", "127"], "correct": [0, 1]}, {"id": 29, "type": "single", "topic": "RPC", "q": "Каким языком описывается интерфейс между вызывающей программой и клиентской и серверной заглушками в RPC?", "options": ["IDL", "NDIS", "C++", "C#", "XML"], "correct": [0]}, {"id": 30, "type": "single", "topic": "RPC", "q": "Что в RPC занимает больше всего времени?", "options": ["Вызов стаба", "Упаковка параметров", "Передача по сети", "Получение пакета от контроллера", "Вычисление контрольной суммы"], "correct": [2]}, {"id": 31, "type": "text", "topic": "RPC", "q": "Как называется процесс передачи параметров при вызове удаленной процедуры? (ответ писать русскими маленькими буквами)", "answers": ["маршалинг", "маршаллинг"]}, {"id": 32, "type": "multi", "topic": "RPC", "q": "Что делает СТАБ в удаленном вызове процедур?", "options": ["Формирование сообщения", "Распаковка сообщения", "Объявляет удаленные процедуры", "Передаёт данные принимающей стороне"], "correct": [0, 1]}, {"id": 33, "type": "single", "topic": "IPC (MailSlot / NamedPipe)", "q": "С помощью какой функции клиент может прочитать сообщения, используя MailSlot?", "options": ["WriteFile", "ReadFile", "CreateFile", "Отсутствует"], "correct": [3]}, {"id": 34, "type": "single", "topic": "HTTP", "q": "Какой метод (протокол HTTP) применяется для загрузки содержимого запроса на указанный в запросе URI?", "options": ["GET", "PUT", "POST", "PATCH", "HEAD"], "correct": [1]}, {"id": 35, "type": "multi", "topic": "HTTP", "q": "Выберите существующие коды состояния в HTTP-ответах.", "options": ["80", "200", "301", "404", "603"], "correct": [1, 2, 3]}, {"id": 36, "type": "single", "topic": "HTTP", "q": "Что является обязательным элементом в HTTP-сообщениях?", "options": ["Параметры отображения", "Заголовки", "Тело сообщения", "Стартовая строка"], "correct": [3]}, {"id": 37, "type": "multi", "topic": "HTTP", "q": "Отметьте всё программное обеспечение, которое обеспечивает работу HTTP.", "options": ["Клиенты", "Серверы", "Прокси", "NAT", "Маршрутизаторы"], "correct": [0, 1, 2]}, {"id": 38, "type": "single", "topic": "HTTP", "q": "Возможно ли добавлять в заголовки сообщений протокола HTTP собственные заголовки?", "options": ["Да, это возможно", "Нет, это запрещено стандартом", "Нет, таким сообщениям не гарантируется доставка", "Только при использовании localhost"], "correct": [0]}, {"id": 39, "type": "single", "topic": "HTTP", "q": "Что является разделителем в протоколе HTTP между заголовком и телом сообщения?", "options": ["CRLF", "Пустая строка", "Строка из пробелов", "тег <body>"], "correct": [1]}, {"id": 40, "type": "multi", "topic": "HTTP", "q": "Что можно указать в запросе клиента, который использует протокол HTTP?", "options": ["Метод", "URI", "Кодировку", "Формат", "MAC"], "correct": [0, 1, 2, 3]}, {"id": 41, "type": "text", "numeric": true, "topic": "HTTP", "q": "Укажите номер порта, на котором работает протокол HTTP.", "answers": ["80"]}, {"id": 42, "type": "single", "topic": "HTTP", "q": "К какому уровню модели ISO/OSI относится протокол HTTP?", "options": ["Прикладной", "Сетевой", "Сеансовый", "Физический", "Канальный"], "correct": [0]}, {"id": 43, "type": "single", "topic": "Модель OSI", "q": "С какого уровня модели ISO/OSI осуществляется отправка данных в сеть?", "options": ["Транспортный", "Физический", "Сеансовый", "Сетевой", "Представительский"], "correct": [1]}, {"id": 44, "type": "single", "topic": "DNS", "q": "В каком файле хранится следующая запись «127.0.0.1 Localhost»?", "options": ["Hosts", "WS2_32.lib", "Kernel32.dll", "DHCP", "Winsock2.h"], "correct": [0]}, {"id": 45, "type": "text", "topic": "DNS", "q": "Как называется DNS запись, которая связывает имя почтового домена с именем хоста?", "answers": ["MX", "МХ"]}, {"id": 46, "type": "text", "topic": "DNS", "q": "Как называется запись DNS, которая связывает доменное имя и IP-адрес?", "answers": ["A", "А"]}, {"id": 47, "type": "text", "numeric": true, "topic": "DNS", "q": "Сколько физически корневых DNS-серверов содержат информацию о доменах верхнего уровня?", "answers": ["13"]}, {"id": 48, "type": "single", "topic": "Интернет-организации", "q": "Какая организация обеспечивает управление всем адресным пространством Internet?", "options": ["ICANN", "IETF", "ISOC", "ISTF", "IRTF"], "correct": [0]}, {"id": 49, "type": "single", "topic": "IPC (MailSlot / NamedPipe)", "q": "Сколько можно осуществить транзакций с помощью функции CallNamedPipe?", "options": ["1", "10", "Бесконечно", "Сколько укажет пользователь", "Сколько в цикле напишем, столько и передаст"], "correct": [0]}, {"id": 50, "type": "single", "topic": "IPC (MailSlot / NamedPipe)", "q": "Сколько можно осуществить транзакций с помощью функции TrasactNamedPipe?", "options": ["1", "10", "Сколько укажет пользователь", "Бесконечно", "Сколько в цикле напишем, столько и передаст"], "correct": [0]}, {"id": 51, "type": "text", "numeric": true, "topic": "IPC (MailSlot / NamedPipe)", "q": "Какой максимальный размер сообщения в байтах можно передать на несколько серверов с одинаковым именем по MailSlot?", "answers": ["425"]}, {"id": 52, "type": "multi", "topic": "IPC (MailSlot / NamedPipe)", "q": "Какие характеристики каналов передачи данных характерны для MailSlot?", "options": ["Дуплексные", "Полудуплексные", "Синхронные", "Асинхронные", "Итеративные"], "correct": [1, 2, 3]}, {"id": 53, "type": "multi", "topic": "IPC (MailSlot / NamedPipe)", "q": "Какие бывают именованные каналы (Named Pipe)?", "options": ["Дуплексные", "Полудуплексные", "Синхронные", "Асинхронные", "Итеративные"], "correct": [0, 1, 2, 3]}, {"id": 54, "type": "multi", "topic": "IPC (MailSlot / NamedPipe)", "q": "Что относится к IPC-механизмам?", "options": ["Named Pipe", "Mailslot", "RPC", "Mixminion"], "correct": [0, 1]}, {"id": 55, "type": "single", "topic": "HTTP", "image": "data:image/png;base64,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", "q": "К какой теме относится изображение?", "options": ["Протокол HTTP", "DHCP", "DNS", "Named Pipe", "Mailslot"], "correct": [0]}, {"id": 56, "type": "single", "topic": "DHCP", "image": "data:image/png;base64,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", "q": "Какой процесс показан на рисунке?", "options": ["DNS", "DHCP", "Протокол HTTP", "Параллельный сервер"], "correct": [1]}, {"id": 57, "type": "text", "numeric": true, "topic": "Ethernet / OSI", "q": "Максимальный размер пакета Ethernet (MTU) в байтах:", "answers": ["1500"]}, {"id": 58, "type": "single", "topic": "Сокеты", "q": "Поясните понятие сетевой порт:", "options": ["Процесс, получающий данные с помощью Транспортного уровня, идентифицируется номером", "Процесс, получающий и отправляющий данные с помощью Транспортного уровня, идентифицируется номером", "Процесс, не получающий и не отправляющий данные с помощью Транспортного уровня, идентифицируется номером", "Процесс, получающий или отправляющий данные с помощью Транспортного уровня, идентифицируется номером", "Процесс, отправляющий данные с помощью Транспортного уровня, идентифицируется номером"], "correct": [3]}, {"id": 59, "type": "single", "topic": "Сокеты", "q": "Какой функцией можно создать сокет?", "options": ["CreateNewSocket", "CreateSocket", "NewSocket", "Socket", "Сокет"], "correct": [3]}, {"id": 60, "type": "single", "topic": "Сокеты", "q": "Что является результатом функции accept?", "options": ["передача пакета", "новый сокет", "подключение клиента", "количество принятых байт", "перевод сокета в режим прослушивания"], "correct": [1]}, {"id": 61, "type": "single", "topic": "IPC (MailSlot / NamedPipe)", "q": "Что соответствует определению «Объект ядра операционной системы, позволяющий передавать данные в одном направлении от клиента к серверу»?", "options": ["Broadcast", "NamedPipe", "Socket", "Mailslot", "RPC"], "correct": [3]}, {"id": 62, "type": "single", "topic": "IPC (MailSlot / NamedPipe)", "q": "Что можно передавать с помощью интерфейса NamedPipe?", "options": ["сообщения, пакеты, транзакции", "сообщения, транзакции", "сообщения, пакеты", "пакеты, транзакции"], "correct": [0]}, {"id": 63, "type": "single", "topic": "Сокеты", "q": "Что является результатом функции WSACleanUp?", "options": ["Очистка памяти компьютера", "Закрытие работы с сокетами", "Освобождение памяти компьютера от библиотеки", "Очистка библиотеки"], "correct": [2]}];
+    const STORAGE_KEY = "shiman_quiz_v1";
+    const THEME_KEY = "shiman_quiz_theme";
+
+    const SUN_SVG = '<svg class="ico" style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>';
+    const MOON_SVG = '<svg class="ico" style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>';
+
+    function applyTheme(theme) {
+      const t = theme === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+      const meta = document.getElementById("meta-theme-color");
+      if (meta) meta.setAttribute("content", t === "dark" ? "#111113" : "#F6F3EB");
+      const ico = document.getElementById("theme-ico");
+      const lbl = document.getElementById("theme-label");
+      if (ico && lbl) {
+        ico.innerHTML = t === "dark" ? SUN_SVG : MOON_SVG;
+        lbl.textContent = t === "dark" ? "Светлая" : "Тёмная";
+      }
+      try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      applyTheme(cur === "dark" ? "light" : "dark");
+    }
+
+    (function initTheme() {
+      let saved = "dark";
+      try { saved = localStorage.getItem(THEME_KEY) || "dark"; } catch (e) {}
+      applyTheme(saved);
+    })();
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            attempts: Array.isArray(parsed.attempts) ? parsed.attempts : [],
+            qStats: parsed.qStats && typeof parsed.qStats === "object" ? parsed.qStats : {},
+            activeSession: parsed.activeSession || null
+          };
+        }
+      } catch (e) {}
+      return { attempts: [], qStats: {}, activeSession: null };
+    }
+
+    let store = loadStore();
+    function saveStore() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+    }
+
+    let session = null;
+    let currentOptionsOrder = [];
+    let selectedSet = new Set();
+    let eliminatedSet = new Set();
+    let hintLevel = 0;
+    let answeredCurrent = false;
+    let qStartMs = 0;
+    let lastMode = "all";
+    let viewedAttempt = null;
+    let reviewFilter = "all";
+    let chartMode = "topics";
+
+    const CHART_GROUPS = [
+      { key: "http", short: "HTTP", name: "HTTP и Веб", color: "#F5B82E", topics: ["HTTP", "Веб-сервисы"] },
+      { key: "dhcp", short: "DHCP", name: "DHCP и DNS", color: "#2DD4A0", topics: ["DHCP", "DNS", "Интернет-организации"] },
+      { key: "ipc",  short: "IPC",  name: "IPC · Pipe / MailSlot", color: "#5BA3F5", topics: ["IPC (MailSlot / NamedPipe)"] },
+      { key: "tcp",  short: "TCP",  name: "Сокеты и RPC", color: "#EC6CA8", topics: ["Сокеты", "RPC", "TCP/IP", "TCP/IP и UDP"] },
+      { key: "osi",  short: "OSI",  name: "OSI, NAT и сети", color: "#9B8AFB", topics: ["Модель OSI", "Ethernet / OSI", "Основы сетей", "Proxy / NAT / Firewall", "Формат сообщений Internet", "Почта и безопасность"] }
+    ];
+
+    function byId(id) { return document.getElementById(id); }
+
+    function escHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function fmtDuration(sec) {
+      sec = Math.max(0, Math.round(sec));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return m > 0 ? `${m}м ${s}с` : `${s}с`;
+    }
+
+    function getMistakeIds() {
+      return Object.keys(store.qStats)
+        .map(Number)
+        .filter((id) => {
+          const st = store.qStats[id];
+          return st && st.wrong > 0 && st.lastCorrect === false;
+        });
+    }
+
+    function getMasteredCount() {
+      return QUESTIONS.filter((q) => {
+        const st = store.qStats[q.id];
+        return st && st.lastCorrect === true;
+      }).length;
+    }
+
+    function getRecoveredCount() {
+      return QUESTIONS.filter((q) => {
+        const st = store.qStats[q.id];
+        return st && st.recovered === true;
+      }).length;
+    }
+
+    function showSection(name) {
+      ["home", "quiz", "results", "analytics"].forEach((s) => {
+        byId("view-" + s).classList.toggle("hidden", s !== name);
+      });
+      const inQuiz = name === "quiz";
+      byId("bottom-nav").classList.toggle("hidden", inQuiz);
+      byId("app-topbar").classList.toggle("hidden", inQuiz);
+      document.body.classList.toggle("in-quiz", inQuiz);
+      byId("nav-home").classList.toggle("active", name === "home" || name === "results");
+      byId("nav-analytics").classList.toggle("active", name === "analytics");
+      window.scrollTo(0, 0);
+    }
+
+    function showTab(tab) {
+      if (tab === "home") {
+        renderHome();
+        showSection("home");
+      } else if (tab === "analytics") {
+        renderAnalytics();
+        showSection("analytics");
+      }
+    }
+
+    function renderHome() {
+      const mIds = getMistakeIds();
+      byId("mistakes-count").textContent = mIds.length;
+      byId("btn-mistakes").disabled = mIds.length === 0;
+
+      const mastered = getMasteredCount();
+      byId("home-mastered").textContent = `${mastered} / ${QUESTIONS.length}`;
+      byId("home-mastered-bar").style.transform = `scaleX(${(mastered / QUESTIONS.length).toFixed(3)})`;
+
+      const rec = getRecoveredCount();
+      const recEl = byId("home-recovered");
+      if (rec > 0) {
+        recEl.textContent = `Исправлено самостоятельно после ошибок: ${rec}`;
+        recEl.classList.remove("hidden");
+      } else {
+        recEl.classList.add("hidden");
+      }
+
+      if (store.activeSession && store.activeSession.queue && store.activeSession.index < store.activeSession.queue.length) {
+        const s = store.activeSession;
+        byId("resume-box").classList.remove("hidden");
+        byId("resume-desc").textContent = `${s.index} из ${s.queue.length} · верных ${s.correctCount}`;
+      } else {
+        byId("resume-box").classList.add("hidden");
+      }
+
+      byId("home-attempts").textContent = store.attempts.length;
+      let totA = 0, totC = 0;
+      store.attempts.forEach((a) => {
+        totA += a.total;
+        totC += a.correct;
+      });
+      byId("home-accuracy").textContent = totA > 0 ? Math.round((totC / totA) * 100) + "%" : "—";
+    }
+
+    function discardSession() {
+      store.activeSession = null;
+      saveStore();
+      renderHome();
+    }
+
+    function resumeSession() {
+      if (!store.activeSession) return;
+      session = store.activeSession;
+      lastMode = session.mode;
+      showSection("quiz");
+      renderQuestion();
+    }
+
+    function buildSmartQueue(limit) {
+      const mistakes = [];
+      const unseen = [];
+      const rest = [];
+      QUESTIONS.forEach((q) => {
+        const st = store.qStats[q.id];
+        if (!st || st.asked === 0) unseen.push(q.id);
+        else if (st.lastCorrect === false || st.wrong > st.correct) mistakes.push(q.id);
+        else rest.push(q.id);
+      });
+      return shuffle(mistakes).concat(shuffle(unseen), shuffle(rest)).slice(0, limit);
+    }
+
+    function startQuiz(mode, customIds) {
+      lastMode = mode;
+      let queue = [];
+      if (mode === "all") {
+        queue = shuffle(QUESTIONS.map((q) => q.id));
+      } else if (mode === "quick") {
+        queue = shuffle(buildSmartQueue(20));
+      } else if (mode === "mistakes") {
+        const ids = getMistakeIds();
+        if (ids.length === 0) return;
+        queue = shuffle(ids);
+      } else if (mode === "custom" && Array.isArray(customIds) && customIds.length > 0) {
+        queue = shuffle(customIds);
+      } else if (mode === "endless") {
+        queue = shuffle(QUESTIONS.map((q) => q.id));
+      }
+
+      session = {
+        mode,
+        queue,
+        index: 0,
+        correctCount: 0,
+        wrongCount: 0,
+        startedAt: Date.now(),
+        elapsedSec: 0,
+        items: []
+      };
+
+      if (mode !== "endless") {
+        store.activeSession = session;
+        saveStore();
+      }
+      showSection("quiz");
+      renderQuestion();
+    }
+
+    function restartLastMode() {
+      if (lastMode === "custom" && viewedAttempt) {
+        startQuiz("custom", viewedAttempt.items.map((x) => x.id));
+      } else {
+        startQuiz(lastMode === "custom" ? "all" : lastMode);
+      }
+    }
+
+    function getQuestionById(id) {
+      return QUESTIONS.find((q) => q.id === id);
+    }
+
+    function renderQuestion() {
+      if (!session) return;
+      if (session.mode === "endless" && session.index >= session.queue.length) {
+        session.queue = session.queue.concat(shuffle(QUESTIONS.map((q) => q.id)));
+      }
+      if (session.index >= session.queue.length) {
+        finishQuiz();
+        return;
+      }
+
+      const q = getQuestionById(session.queue[session.index]);
+      answeredCurrent = false;
+      selectedSet.clear();
+      eliminatedSet.clear();
+      hintLevel = 0;
+      qStartMs = Date.now();
+
+      const totalLabel = session.mode === "endless" ? "∞" : session.queue.length;
+      byId("quiz-counter").textContent = `${session.index + 1} / ${totalLabel}`;
+      byId("quiz-good").textContent = session.correctCount;
+      byId("quiz-bad").textContent = session.wrongCount;
+      const pct = session.mode === "endless"
+        ? 100
+        : Math.round((session.index / session.queue.length) * 100);
+      byId("quiz-progress").style.width = pct + "%";
+
+      byId("q-topic").textContent = q.topic;
+      const typeMap = {
+        single: "Один ответ",
+        multi: "Несколько ответов",
+        text: "Ввод ответа"
+      };
+      byId("q-type-badge").textContent = typeMap[q.type] || "Вопрос";
+      byId("q-text").textContent = q.q;
+
+      if (q.image) {
+        byId("q-img").src = q.image;
+        byId("q-img-wrap").classList.remove("hidden");
+      } else {
+        byId("q-img-wrap").classList.add("hidden");
+      }
+
+      byId("q-hint-box").classList.add("hidden");
+      byId("q-hint-box").textContent = "";
+      byId("q-feedback").classList.add("hidden");
+      byId("btn-next").classList.add("hidden");
+      byId("btn-hint").classList.remove("hidden");
+      byId("btn-hint").disabled = false;
+      byId("btn-finish-endless").classList.toggle("hidden", session.mode !== "endless" || session.items.length === 0);
+
+      const optsWrap = byId("q-options");
+      const textWrap = byId("q-text-wrap");
+      optsWrap.innerHTML = "";
+
+      if (q.type === "text") {
+        optsWrap.classList.add("hidden");
+        textWrap.classList.remove("hidden");
+        const inp = byId("q-text-input");
+        inp.value = "";
+        inp.disabled = false;
+        inp.setAttribute("inputmode", q.numeric ? "numeric" : "text");
+        byId("btn-submit").classList.remove("hidden");
+        byId("btn-submit").disabled = false;
+        setTimeout(() => inp.focus(), 60);
+      } else {
+        textWrap.classList.add("hidden");
+        optsWrap.classList.remove("hidden");
+        currentOptionsOrder = shuffle(q.options.map((text, origIdx) => ({ text, origIdx })));
+        currentOptionsOrder.forEach((opt, pos) => {
+          const btn = document.createElement("button");
+          btn.className = "opt-btn" + (q.type === "multi" ? " multi" : "");
+          btn.dataset.pos = pos;
+          btn.innerHTML = `<span class="opt-mark">${q.type === "multi" ? "" : String.fromCharCode(65 + pos)}</span><span>${escHtml(opt.text)}</span>`;
+          btn.onclick = () => onOptionTap(pos, q);
+          optsWrap.appendChild(btn);
+        });
+        byId("btn-submit").classList.toggle("hidden", q.type !== "multi");
+        byId("btn-submit").disabled = true;
+      }
+    }
+
+    function useHint() {
+      if (answeredCurrent || !session) return;
+      const q = getQuestionById(session.queue[session.index]);
+      const box = byId("q-hint-box");
+      hintLevel += 1;
+
+      if (q.type === "single") {
+        const correctIdx = q.correct[0];
+        const wrongPositions = currentOptionsOrder
+          .map((opt, pos) => ({ pos, isWrong: opt.origIdx !== correctIdx }))
+          .filter((x) => x.isWrong && !eliminatedSet.has(x.pos))
+          .map((x) => x.pos);
+        const dropCount = Math.max(1, Math.floor(wrongPositions.length / 2));
+        shuffle(wrongPositions).slice(0, dropCount).forEach((pos) => {
+          eliminatedSet.add(pos);
+          const btn = byId("q-options").children[pos];
+          if (btn) {
+            btn.classList.add("eliminated");
+            btn.disabled = true;
+          }
+        });
+        box.textContent = "Часть неверных вариантов исключена";
+        box.classList.remove("hidden");
+        byId("btn-hint").disabled = true;
+      } else if (q.type === "multi") {
+        box.textContent = `Правильных вариантов в этом вопросе: ${q.correct.length}`;
+        box.classList.remove("hidden");
+        byId("btn-hint").disabled = true;
+      } else if (q.type === "text") {
+        const ans = q.answers[0];
+        if (hintLevel === 1) {
+          const kind = q.numeric ? "Число" : "Слово";
+          box.textContent = `${kind} · длина ${ans.length} симв. · начинается на «${ans[0]}»`;
+          box.classList.remove("hidden");
+        } else {
+          const half = Math.max(1, Math.ceil(ans.length / 2));
+          box.textContent = `Начало ответа: ${ans.slice(0, half)}…`;
+          box.classList.remove("hidden");
+          byId("btn-hint").disabled = true;
+        }
+      }
+    }
+
+    function onOptionTap(pos, q) {
+      if (answeredCurrent || eliminatedSet.has(pos)) return;
+      if (q.type === "single") {
+        selectedSet.clear();
+        selectedSet.add(pos);
+        evaluateCurrent();
+      } else {
+        if (selectedSet.has(pos)) selectedSet.delete(pos);
+        else selectedSet.add(pos);
+
+        const btns = byId("q-options").children;
+        for (let i = 0; i < btns.length; i++) {
+          const sel = selectedSet.has(i);
+          btns[i].classList.toggle("selected", sel);
+          btns[i].querySelector(".opt-mark").textContent = sel ? "✓" : "";
+        }
+        byId("btn-submit").disabled = selectedSet.size === 0;
+      }
+    }
+
+    function submitAnswer() {
+      if (answeredCurrent) return;
+      const q = getQuestionById(session.queue[session.index]);
+      if (q.type === "text") {
+        const val = byId("q-text-input").value.trim();
+        if (!val) return;
+      } else if (selectedSet.size === 0) {
+        return;
+      }
+      evaluateCurrent();
+    }
+
+    function normText(s) {
+      return String(s).trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function evaluateCurrent() {
+      answeredCurrent = true;
+      const q = getQuestionById(session.queue[session.index]);
+      const spentSec = Math.max(1, Math.round((Date.now() - qStartMs) / 1000));
+      const usedHint = hintLevel > 0;
+      let isCorrect = false;
+      let userText = "";
+      let expectedText = "";
+
+      if (q.type === "text") {
+        const inp = byId("q-text-input");
+        userText = inp.value.trim();
+        inp.disabled = true;
+        const normUser = normText(userText);
+        isCorrect = q.answers.some((ans) => normText(ans) === normUser);
+        expectedText = q.answers[0];
+      } else {
+        const chosenOrig = Array.from(selectedSet).map((pos) => currentOptionsOrder[pos].origIdx);
+        const correctSet = new Set(q.correct);
+        isCorrect = chosenOrig.length === q.correct.length && chosenOrig.every((i) => correctSet.has(i));
+
+        userText = chosenOrig.map((i) => q.options[i]).join("; ");
+        expectedText = q.correct.map((i) => q.options[i]).join("; ");
+
+        const btns = byId("q-options").children;
+        for (let i = 0; i < btns.length; i++) {
+          const orig = currentOptionsOrder[i].origIdx;
+          const wasPicked = selectedSet.has(i);
+          const shouldPick = correctSet.has(orig);
+          btns[i].disabled = true;
+          btns[i].classList.remove("selected", "eliminated");
+          if (shouldPick && wasPicked) {
+            btns[i].classList.add("correct");
+            btns[i].querySelector(".opt-mark").textContent = "✓";
+          } else if (!shouldPick && wasPicked) {
+            btns[i].classList.add("wrong");
+            btns[i].querySelector(".opt-mark").textContent = "×";
+          } else if (shouldPick && !wasPicked) {
+            btns[i].classList.add(q.type === "single" ? "correct" : "missed");
+            btns[i].querySelector(".opt-mark").textContent = "✓";
+          }
+        }
+      }
+
+      if (isCorrect) session.correctCount++;
+      else session.wrongCount++;
+
+      session.items.push({
+        id: q.id,
+        q: q.q,
+        topic: q.topic,
+        isCorrect,
+        usedHint,
+        userText,
+        expectedText,
+        spentSec
+      });
+
+      const prev = store.qStats[q.id] || { asked: 0, correct: 0, wrong: 0, hintCount: 0, lastCorrect: null, recovered: false };
+      prev.asked += 1;
+      if (usedHint) prev.hintCount = (prev.hintCount || 0) + 1;
+      if (isCorrect) {
+        prev.correct += 1;
+        if (prev.wrong > 0 && !usedHint) prev.recovered = true;
+      } else {
+        prev.wrong += 1;
+        prev.recovered = false;
+      }
+      prev.lastCorrect = isCorrect;
+      store.qStats[q.id] = prev;
+
+      session.index += 1;
+      if (session.mode !== "endless") {
+        store.activeSession = session;
+      }
+      saveStore();
+
+      byId("quiz-good").textContent = session.correctCount;
+      byId("quiz-bad").textContent = session.wrongCount;
+      byId("btn-submit").classList.add("hidden");
+      byId("btn-hint").classList.add("hidden");
+
+      const fb = byId("q-feedback");
+      fb.classList.remove("hidden", "good", "bad");
+      if (isCorrect) {
+        fb.classList.add("good");
+        fb.innerHTML = usedHint
+          ? "<strong>Верно</strong> · с подсказкой"
+          : "<strong>Верно</strong>";
+      } else {
+        fb.classList.add("bad");
+        fb.innerHTML = `<strong>Неверно</strong> · правильно: <strong>${escHtml(expectedText)}</strong>`;
+      }
+
+      const nextBtn = byId("btn-next");
+      nextBtn.classList.remove("hidden");
+      const isLast = session.mode !== "endless" && session.index >= session.queue.length;
+      nextBtn.textContent = isLast ? "Показать результаты" : "Следующий вопрос";
+      byId("btn-finish-endless").classList.toggle("hidden", session.mode !== "endless");
+    }
+
+    function nextQuestion() {
+      if (!session) return;
+      if (session.mode !== "endless" && session.index >= session.queue.length) {
+        finishQuiz();
+      } else {
+        renderQuestion();
+        window.scrollTo(0, 0);
+      }
+    }
+
+    function pauseAndExit() {
+      if (session && session.mode !== "endless" && session.index < session.queue.length) {
+        session.elapsedSec += Math.round((Date.now() - session.startedAt) / 1000);
+        session.startedAt = Date.now();
+        store.activeSession = session;
+        saveStore();
+      }
+      session = null;
+      showTab("home");
+    }
+
+    function finishEndless() {
+      if (!session || session.items.length === 0) {
+        session = null;
+        showTab("home");
+        return;
+      }
+      finishQuiz();
+    }
+
+    function finishQuiz() {
+      const total = session.items.length;
+      const correct = session.items.filter((x) => x.isCorrect).length;
+      const totalSec = session.elapsedSec + Math.round((Date.now() - session.startedAt) / 1000);
+      const attempt = {
+        id: Date.now(),
+        ts: new Date().toISOString(),
+        mode: session.mode,
+        total,
+        correct,
+        pct: total > 0 ? Math.round((correct / total) * 100) : 0,
+        durationSec: totalSec,
+        items: session.items
+      };
+      store.attempts.unshift(attempt);
+      store.activeSession = null;
+      saveStore();
+      session = null;
+      openResults(attempt);
+    }
+
+    function modeLabel(mode) {
+      return {
+        all: "Все 63 вопроса",
+        quick: "Короткая сессия (20)",
+        mistakes: "Работа над ошибками",
+        endless: "Случайный поток",
+        custom: "Повтор блока"
+      }[mode] || "Тест";
+    }
+
+    function openResults(attempt) {
+      viewedAttempt = attempt;
+      reviewFilter = "all";
+      showSection("results");
+
+      const pct = attempt.pct;
+      const circ = 263.89;
+      const offset = circ * (1 - pct / 100);
+      const ring = byId("res-ring");
+      ring.style.strokeDashoffset = offset;
+      ring.style.stroke = pct >= 80 ? "var(--good)" : pct >= 50 ? "var(--warn)" : "var(--bad)";
+
+      byId("res-pct").textContent = pct + "%";
+      byId("res-title").textContent = pct >= 85 ? "Высокий результат" : pct >= 60 ? "Уверенный уровень" : "Стоит повторить";
+      byId("res-sub").textContent = `${modeLabel(attempt.mode)} · ${new Date(attempt.ts).toLocaleString("ru-RU")}`;
+      byId("res-score").textContent = `${attempt.correct} / ${attempt.total}`;
+      byId("res-time").textContent = fmtDuration(attempt.durationSec);
+
+      const wrongCnt = attempt.items.filter((x) => !x.isCorrect).length;
+      byId("btn-retry-wrong").classList.toggle("hidden", wrongCnt === 0);
+
+      const chips = document.querySelectorAll("#view-results .chip");
+      chips.forEach((c, idx) => c.classList.toggle("active", idx === 0));
+      renderReviewList();
+    }
+
+    function setReviewFilter(filter, el) {
+      reviewFilter = filter;
+      document.querySelectorAll("#view-results .chip").forEach((c) => c.classList.remove("active"));
+      if (el) el.classList.add("active");
+      renderReviewList();
+    }
+
+    function renderReviewList() {
+      if (!viewedAttempt) return;
+      const list = byId("res-review-list");
+      const items = viewedAttempt.items.filter((x) => {
+        if (reviewFilter === "bad") return !x.isCorrect;
+        if (reviewFilter === "good") return x.isCorrect;
+        return true;
+      });
+      if (items.length === 0) {
+        list.innerHTML = `<div class="caption">Нет вопросов в этом фильтре</div>`;
+        return;
+      }
+      list.innerHTML = items.map((x, idx) => `
+        <div class="review-item ${x.isCorrect ? "good" : "bad"}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="tag">${escHtml(x.topic)}</span>
+            <span class="tag mono ${x.isCorrect ? "good" : "bad"}">${x.isCorrect ? (x.usedHint ? "Верно · подсказка" : "Верно") : "Ошибка"} · ${x.spentSec}с</span>
+          </div>
+          <div style="font-weight:500;margin-bottom:6px;">${idx + 1}. ${escHtml(x.q)}</div>
+          <div class="caption">Твой ответ: <span style="color:${x.isCorrect ? "var(--good)" : "var(--bad)"};">${escHtml(x.userText || "—")}</span></div>
+          ${x.isCorrect ? "" : `<div class="caption" style="margin-top:2px;">Правильно: <strong style="color:var(--good);">${escHtml(x.expectedText)}</strong></div>`}
+        </div>
+      `).join("");
+    }
+
+    function retrySessionWrong() {
+      if (!viewedAttempt) return;
+      const ids = viewedAttempt.items.filter((x) => !x.isCorrect).map((x) => x.id);
+      if (ids.length > 0) startQuiz("custom", ids);
+    }
+
+    function setChartMode(mode) {
+      chartMode = mode === "attempts" ? "attempts" : "topics";
+      renderAnalyticsChart();
+    }
+
+    function bellCurvePath(x0, x1, baseY, peakY, peakRatio) {
+      const span = x1 - x0;
+      const xp = x0 + span * peakRatio;
+      const c1 = x0 + (xp - x0) * 0.56;
+      const c2 = xp - (xp - x0) * 0.36;
+      const c3 = xp + (x1 - xp) * 0.36;
+      const c4 = x1 - (x1 - xp) * 0.56;
+      return `M ${x0.toFixed(1)} ${baseY.toFixed(1)} C ${c1.toFixed(1)} ${baseY.toFixed(1)}, ${c2.toFixed(1)} ${peakY.toFixed(1)}, ${xp.toFixed(1)} ${peakY.toFixed(1)} C ${c3.toFixed(1)} ${peakY.toFixed(1)}, ${c4.toFixed(1)} ${baseY.toFixed(1)}, ${x1.toFixed(1)} ${baseY.toFixed(1)}`;
+    }
+
+    function buildSmoothPath(pts) {
+      if (pts.length === 0) return "";
+      if (pts.length === 1) return `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+      let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i];
+        const p1 = pts[i + 1];
+        const cx = ((p0.x + p1.x) / 2).toFixed(1);
+        d += ` C ${cx} ${p0.y.toFixed(1)}, ${cx} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+      }
+      return d;
+    }
+
+    function renderEmberTopicsChart() {
+      const groups = CHART_GROUPS.map((g) => {
+        const qs = QUESTIONS.filter((q) => g.topics.includes(q.topic));
+        let asked = 0, correct = 0, wrong = 0, mastered = 0;
+        qs.forEach((q) => {
+          const st = store.qStats[q.id];
+          if (st) {
+            asked += st.asked || 0;
+            correct += st.correct || 0;
+            wrong += st.wrong || 0;
+            if (st.lastCorrect === true) mastered += 1;
+          }
+        });
+        const hasData = asked > 0;
+        const acc = hasData ? Math.round((correct / asked) * 100) : null;
+        return {
+          ...g,
+          totalQ: qs.length,
+          asked,
+          correct,
+          wrong,
+          mastered,
+          hasData,
+          acc
+        };
+      });
+
+      const anyAnswers = groups.some((g) => g.hasData);
+      const totalMastered = getMasteredCount();
+      const totA = groups.reduce((s, g) => s + g.asked, 0);
+      const totC = groups.reduce((s, g) => s + g.correct, 0);
+      const overallPct = totA > 0 ? Math.round((totC / totA) * 100) : 0;
+
+      byId("an-chart-big").textContent = anyAnswers ? `${overallPct}%` : `${totalMastered} / ${QUESTIONS.length}`;
+      byId("an-chart-delta").style.color = anyAnswers ? "var(--good)" : "var(--text-2)";
+      byId("an-chart-delta").textContent = anyAnswers
+        ? `${totalMastered} из ${QUESTIONS.length} вопросов освоено · точность ${totC}/${totA}`
+        : `63 вопроса в 5 разделах · обновится после ответов`;
+
+      // Rank curves top-to-bottom so arcs nest cleanly like Ember
+      const maxQ = Math.max(...groups.map((g) => g.totalQ));
+      const ranked = groups.map((g, origIdx) => {
+        const score = anyAnswers
+          ? (g.hasData ? (g.acc / 100) * 0.85 + (g.mastered / g.totalQ) * 0.15 : 0.14)
+          : (g.totalQ / maxQ) * 0.85 + 0.15;
+        const mirScore = anyAnswers
+          ? (g.hasData ? Math.max(0.14, (100 - g.acc) / 100 * 0.78 + ((g.totalQ - g.mastered) / g.totalQ) * 0.22) : 0.65)
+          : 0.22 + (origIdx * 0.13);
+        return { ...g, score, mirScore, origIdx };
+      });
+      const sortedUp = ranked.slice().sort((a, b) => b.score - a.score);
+      const sortedDown = ranked.slice().sort((a, b) => b.mirScore - a.mirScore);
+
+      const w = 330, padL = 36, padR = 12, topY = 16, baseY = 124, botY = 196;
+      const x0 = padL, x1 = w - padR;
+      const upSpan = baseY - topY;
+      const downSpan = botY - baseY;
+
+      // Grid lines above 0 (100%, 75%, 50%, 25%, 0) and mirrored below (25%, 50%, 75%, 100%)
+      let grid = "";
+      [
+        { lbl: "100%", y: topY },
+        { lbl: "75%",  y: topY + upSpan * 0.25 },
+        { lbl: "50%",  y: topY + upSpan * 0.50 },
+        { lbl: "25%",  y: topY + upSpan * 0.75 },
+        { lbl: "0",    y: baseY },
+        { lbl: "25%",  y: baseY + downSpan * 0.25 },
+        { lbl: "50%",  y: baseY + downSpan * 0.50 },
+        { lbl: "75%",  y: baseY + downSpan * 0.75 },
+        { lbl: "100%", y: botY }
+      ].forEach((row) => {
+        const isZero = row.lbl === "0";
+        grid += `<line x1="${x0}" y1="${row.y.toFixed(1)}" x2="${x1}" y2="${row.y.toFixed(1)}" stroke="var(--border)" stroke-opacity="${isZero ? "0.95" : "0.55"}" stroke-width="1" />`;
+        grid += `<text x="${x0 - 6}" y="${(row.y + 3).toFixed(1)}" text-anchor="end" fill="var(--text-3)" font-family="JetBrains Mono, monospace" font-size="9">${row.lbl}</text>`;
+      });
+
+      // 5 nested mirror grey curves below baseline (shifted right peak ~0.64 like Ember)
+      const mirOpacities = [0.45, 0.34, 0.25, 0.18, 0.12];
+      const mirPaths = sortedDown.map((g, i) => {
+        const amp = Math.max(0.18, Math.min(0.92, g.mirScore * 0.88 + (4 - i) * 0.04));
+        const peakY = baseY + downSpan * amp;
+        const d = bellCurvePath(x0 + 28, x1, baseY, peakY, 0.63);
+        return `<path d="${d}" fill="none" stroke="var(--mirror-line)" stroke-opacity="${mirOpacities[i]}" stroke-width="1.25" stroke-linecap="round" />`;
+      }).join("");
+
+      // 5 nested glowing colored curves above baseline (peak ~0.50 like Ember)
+      const upPaths = sortedUp.map((g, i) => {
+        const minBand = 0.16 + (4 - i) * 0.16;
+        const valBand = g.score * 0.92;
+        const amp = anyAnswers ? Math.max(0.14 + (4 - i) * 0.06, Math.min(0.96, valBand * 0.7 + minBand * 0.3)) : minBand;
+        const peakY = baseY - upSpan * amp;
+        const spread = i * 4;
+        const d = bellCurvePath(x0 + spread, x1 - spread, baseY, peakY, 0.50);
+        return `<path d="${d}" fill="none" stroke="${g.color}" stroke-width="2" stroke-linecap="round" filter="url(#emberLineGlow)" />`;
+      }).join("");
+
+      const xLabels = CHART_GROUPS.map((g, i) => {
+        const lx = x0 + ((x1 - x0) * (i + 0.5)) / CHART_GROUPS.length;
+        return `<text x="${lx.toFixed(1)}" y="${baseY + 13}" text-anchor="middle" fill="var(--text-3)" font-family="JetBrains Mono, monospace" font-size="9">${g.short}</text>`;
+      }).join("");
+
+      byId("an-chart").innerHTML = `
+        <svg viewBox="0 0 ${w} ${botY + 12}" style="width:100%;height:auto;display:block;overflow:visible;">
+          <defs>
+            <filter id="emberLineGlow" x="-15%" y="-25%" width="130%" height="150%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          ${grid}
+          ${mirPaths}
+          ${upPaths}
+          ${xLabels}
+        </svg>
+      `;
+
+      byId("an-chart-legend").innerHTML = groups.map((g) => {
+        const rightVal = g.hasData
+          ? `${g.correct}/${g.asked} · ${g.acc}%`
+          : `${g.totalQ} вопр.`;
+        return `
+          <div class="legend-row">
+            <div class="legend-left">
+              <span class="legend-dot" style="background:${g.color};box-shadow:0 0 8px ${g.color};"></span>
+              <span>${escHtml(g.name)}</span>
+            </div>
+            <span class="mono caption" style="color:var(--text);">${rightVal}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderEmberAttemptsChart(attempts) {
+      if (attempts.length === 0) {
+        byId("an-chart-big").textContent = "—";
+        byId("an-chart-delta").style.color = "var(--text-2)";
+        byId("an-chart-delta").textContent = "Пройди хотя бы один тест, чтобы увидеть динамику";
+        byId("an-chart").innerHTML = "";
+        byId("an-chart-legend").innerHTML = "";
+        return;
+      }
+
+      const last = attempts[0];
+      const prev = attempts[1];
+      byId("an-chart-big").textContent = `${last.pct}%`;
+      if (prev) {
+        const diff = last.pct - prev.pct;
+        const sign = diff >= 0 ? "+" : "";
+        byId("an-chart-delta").style.color = diff >= 0 ? "var(--good)" : "var(--bad)";
+        byId("an-chart-delta").textContent = `${sign}${diff}% к прошлой попытке`;
+      } else {
+        byId("an-chart-delta").style.color = "var(--good)";
+        byId("an-chart-delta").textContent = `${last.correct} из ${last.total} в последней попытке`;
+      }
+
+      const recent = attempts.slice(0, 10).reverse();
+      const w = 330, padL = 36, padR = 14, topY = 16, baseY = 112, botY = 164;
+      const plotW = w - padL - padR;
+      const upSpan = baseY - topY;
+      const downSpan = botY - baseY;
+      const stepX = recent.length > 1 ? plotW / (recent.length - 1) : 0;
+
+      const pts = recent.map((a, i) => {
+        const x = recent.length === 1 ? padL + plotW / 2 : padL + i * stepX;
+        const y = baseY - (a.pct / 100) * upSpan;
+        const errPct = 100 - a.pct;
+        const my = baseY + (errPct / 100) * downSpan;
+        return { x, y, my, pct: a.pct, label: `#${attempts.length - recent.length + i + 1}` };
+      });
+
+      const linePath = buildSmoothPath(pts.map((p) => ({ x: p.x, y: p.y })));
+      const mirrorPath = buildSmoothPath(pts.map((p) => ({ x: p.x, y: p.my })));
+
+      let grid = "";
+      [
+        { lbl: "100%", y: topY },
+        { lbl: "50%",  y: topY + upSpan * 0.5 },
+        { lbl: "0",    y: baseY },
+        { lbl: "50%",  y: baseY + downSpan * 0.5 },
+        { lbl: "100%", y: botY }
+      ].forEach((row) => {
+        grid += `<line x1="${padL}" y1="${row.y.toFixed(1)}" x2="${w - padR}" y2="${row.y.toFixed(1)}" stroke="var(--border)" stroke-opacity="${row.lbl === "0" ? "0.95" : "0.55"}" stroke-width="1" />`;
+        grid += `<text x="${padL - 6}" y="${(row.y + 3).toFixed(1)}" text-anchor="end" fill="var(--text-3)" font-family="JetBrains Mono, monospace" font-size="9">${row.lbl}</text>`;
+      });
+
+      const dots = pts.map((p) => `
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" fill="#2DD4A0" stroke="var(--surface)" stroke-width="1.5" />
+        <text x="${p.x.toFixed(1)}" y="${(p.y - 7).toFixed(1)}" text-anchor="middle" fill="var(--text-2)" font-family="JetBrains Mono, monospace" font-size="9">${p.pct}%</text>
+        <text x="${p.x.toFixed(1)}" y="${botY + 13}" text-anchor="middle" fill="var(--text-3)" font-family="JetBrains Mono, monospace" font-size="9">${p.label}</text>
+      `).join("");
+
+      byId("an-chart").innerHTML = `
+        <svg viewBox="0 0 ${w} ${botY + 18}" style="width:100%;height:auto;display:block;overflow:visible;">
+          <defs>
+            <filter id="emberLineGlow" x="-15%" y="-25%" width="130%" height="150%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          ${grid}
+          ${pts.length > 1 ? `<path d="${mirrorPath}" fill="none" stroke="var(--mirror-line)" stroke-opacity="0.38" stroke-width="1.25" stroke-linecap="round" />` : ""}
+          ${pts.length > 1 ? `<path d="${linePath}" fill="none" stroke="#2DD4A0" stroke-width="2" stroke-linecap="round" filter="url(#emberLineGlow)" />` : ""}
+          ${dots}
+        </svg>
+      `;
+
+      byId("an-chart-legend").innerHTML = `
+        <div class="legend-row">
+          <div class="legend-left">
+            <span class="legend-dot" style="background:#2DD4A0;box-shadow:0 0 8px #2DD4A0;"></span>
+            <span>Точность попытки</span>
+          </div>
+          <span class="mono caption" style="color:var(--text);">верхняя кривая</span>
+        </div>
+        <div class="legend-row">
+          <div class="legend-left">
+            <span class="legend-dot" style="background:var(--mirror-line);"></span>
+            <span>Доля ошибок</span>
+          </div>
+          <span class="mono caption" style="color:var(--text-2);">зеркальная кривая</span>
+        </div>
+      `;
+    }
+
+    function renderAnalyticsChart() {
+      byId("ctab-topics").classList.toggle("active", chartMode === "topics");
+      byId("ctab-attempts").classList.toggle("active", chartMode === "attempts");
+      if (chartMode === "attempts") renderEmberAttemptsChart(store.attempts);
+      else renderEmberTopicsChart();
+    }
+
+    function renderAnalytics() {
+      const attempts = store.attempts;
+      byId("an-attempts").textContent = attempts.length;
+      byId("an-recovered").textContent = `Исправлено сам: ${getRecoveredCount()}`;
+
+      let totA = 0, totC = 0, best = 0;
+      attempts.forEach((a) => {
+        totA += a.total;
+        totC += a.correct;
+        if (a.pct > best) best = a.pct;
+      });
+      byId("an-answered").textContent = totA;
+      byId("an-acc").textContent = totA > 0 ? Math.round((totC / totA) * 100) + "%" : "—";
+      byId("an-best").textContent = attempts.length > 0 ? best + "%" : "—";
+
+      renderAnalyticsChart();
+
+      const topicAgg = {};
+      QUESTIONS.forEach((q) => {
+        const st = store.qStats[q.id];
+        if (!topicAgg[q.topic]) topicAgg[q.topic] = { asked: 0, correct: 0 };
+        if (st) {
+          topicAgg[q.topic].asked += st.asked;
+          topicAgg[q.topic].correct += st.correct;
+        }
+      });
+      const topicRows = Object.entries(topicAgg)
+        .filter(([, v]) => v.asked > 0)
+        .sort((a, b) => (a[1].correct / a[1].asked) - (b[1].correct / b[1].asked));
+
+      if (topicRows.length === 0) {
+        byId("an-topics").innerHTML = `<div class="caption">Ответов пока нет</div>`;
+      } else {
+        byId("an-topics").innerHTML = topicRows.map(([topic, v]) => {
+          const pct = Math.round((v.correct / v.asked) * 100);
+          const col = pct >= 80 ? "var(--good)" : pct >= 50 ? "var(--warn)" : "var(--bad)";
+          return `
+            <div>
+              <div class="topic-head">
+                <span>${escHtml(topic)}</span>
+                <span class="mono" style="font-size:13px;">${pct}% <span class="caption">(${v.correct}/${v.asked})</span></span>
+              </div>
+              <div class="track">
+                <div class="track-fill" style="width:${pct}%;background:${col};"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const hard = QUESTIONS
+        .map((q) => ({ q, st: store.qStats[q.id] }))
+        .filter((x) => x.st && x.st.wrong > 0)
+        .sort((a, b) => (b.st.wrong / b.st.asked) - (a.st.wrong / a.st.asked) || b.st.wrong - a.st.wrong)
+        .slice(0, 10);
+
+      byId("btn-practice-hard").classList.toggle("hidden", getMistakeIds().length === 0);
+      if (hard.length === 0) {
+        byId("an-hard").innerHTML = `<div class="caption">Ошибок пока нет</div>`;
+      } else {
+        byId("an-hard").innerHTML = hard.map(({ q, st }) => {
+          const pct = Math.round((st.correct / st.asked) * 100);
+          return `
+            <div class="review-item bad">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                <span class="tag">${escHtml(q.topic)}</span>
+                <span class="tag bad mono">ошибок ${st.wrong}/${st.asked} · ${pct}%</span>
+              </div>
+              <div class="subtext" style="color:var(--text);font-weight:500;">${escHtml(q.q)}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      if (attempts.length === 0) {
+        byId("an-history").innerHTML = `<div class="caption">История попыток пуста</div>`;
+      } else {
+        byId("an-history").innerHTML = attempts.map((a, idx) => `
+          <button class="history-item" onclick="openAttemptByIndex(${idx})">
+            <div>
+              <div style="font-weight:500;">${escHtml(modeLabel(a.mode))}</div>
+              <div class="caption mono" style="margin-top:2px;">${new Date(a.ts).toLocaleString("ru-RU")} · ${fmtDuration(a.durationSec)}</div>
+            </div>
+            <span class="tag mono ${a.pct >= 80 ? "good" : a.pct >= 50 ? "warn" : "bad"}">${a.correct}/${a.total} · ${a.pct}%</span>
+          </button>
+        `).join("");
+      }
+    }
+
+    function openAttemptByIndex(idx) {
+      const a = store.attempts[idx];
+      if (a) openResults(a);
+    }
+
+    function clearAllStats() {
+      if (!confirm("Очистить всю историю и статистику?")) return;
+      store = { attempts: [], qStats: {}, activeSession: null };
+      saveStore();
+      renderAnalytics();
+      renderHome();
+    }
+
+    function openImgModal() {
+      byId("img-modal-src").src = byId("q-img").src;
+      byId("img-modal").classList.remove("hidden");
+    }
+    function closeImgModal() {
+      byId("img-modal").classList.add("hidden");
+    }
+
+    byId("q-text-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (answeredCurrent) nextQuestion();
+        else submitAnswer();
+      }
+    });
+
+    renderHome();
+    showSection("home");
+  </script>
+</body>
+</html>
