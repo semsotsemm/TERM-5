@@ -90,14 +90,8 @@ is
             RETURN;
         END IF;
         
-        
-        
-        -- Тут про воскресенье --
         DBMS_JOB.SUBMIT(job => v_job_id, what => c_job_what, next_date => TRUNC(SYSDATE + 20/24, 'IW') + 6 + 4/24, interval => 'TRUNC(SYSDATE + 20/24, ''IW'') + 6 + 4/24');
         COMMIT;
-
-
-
 
         DBMS_OUTPUT.PUT_LINE('Создано еженедельное задание (воскресенье 04:00), JOB ID = ' || v_job_id);
     END create_weekly_job;

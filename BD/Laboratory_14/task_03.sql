@@ -101,7 +101,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_archive_scheduler IS
             start_date      => SYSTIMESTAMP,
             repeat_interval => 'FREQ=WEEKLY; BYDAY=SUN; BYHOUR=4; BYMINUTE=0; BYSECOND=0',
             enabled         => TRUE,
-            -- тут про автодроп фолс --
             auto_drop       => FALSE,
             comments        => 'Еженедельное архивирование Create/Alter/Insert по воскресеньям в 04:00'
         );
@@ -232,7 +231,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_archive_scheduler IS
         DBMS_OUTPUT.PUT_LINE('Задание ' || c_job_name || ' приостановлено (DISABLED).');
     END pause_job;
 
-    -- Пункт 5: возобновить приостановленное задание
     PROCEDURE resume_job IS
     BEGIN
         IF NOT job_exists() THEN
