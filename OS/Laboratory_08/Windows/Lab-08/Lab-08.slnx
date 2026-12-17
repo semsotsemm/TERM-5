@@ -3,5 +3,8 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Lab-08a/Lab-08a.vcxproj" />
+  <Project Path="Lab-08a/Lab-08a.vcxproj" Id="2d36e507-462f-4af8-85c9-a5fff7e0175c" />
+  <Project Path="Lab-08b/Lab-08b.vcxproj" Id="3043a760-8909-45eb-9709-9c1a9edc4b2c" />
+  <Project Path="Lab-08c/Lab-08c.vcxproj" Id="8e772f23-79a9-4cae-98fe-7c243d7727a2" />
+  <Project Path="Lab-08_VirtualMemory/Lab-08_VirtualMemory.vcxproj" Id="0771707f-f55a-41c2-bced-fed22f6ae0bc" />
 </Solution>
