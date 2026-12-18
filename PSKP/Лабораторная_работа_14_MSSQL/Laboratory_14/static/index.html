@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>ПСКП 14</title>
+    <style>
+        body {
+            margin: 40px auto;
+            max-width: 720px;
+            padding: 0 16px;
+            font-family: sans-serif;
+        }
+        .nav {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #fff;
+            cursor: pointer;
+        }
+        .nav button {
+            flex: 1;
+            opacity: 0.55;
+        }
+        .nav button.active {
+            opacity: 1;
+            box-shadow: 0 0 0 2px #0f172a;
+        }
+        .btn-get    { background: #16a34a; }
+        .btn-post   { background: #ca8a04; }
+        .btn-put    { background: #7c3aed; }
+        .btn-delete { background: #dc2626; }
+        .btn-submit {
+            width: 100%;
+            background: #1e293b;
+            margin-bottom: 14px;
+        }
+        .fields {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        input, select {
+            padding: 8px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+        input[readonly] {
+            background: #f1f5f9;
+            color: #475569;
+        }
+        .hidden {
+            display: none;
+        }
+        #result {
+            margin: 0;
+            padding: 12px;
+            min-height: 120px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 13px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        #result.error {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body>
+
+<div class="nav">
+    <button id="tab-GET" class="btn-get active" onclick="switchTab('GET')">GET</button>
+    <button id="tab-POST" class="btn-post" onclick="switchTab('POST')">POST</button>
+    <button id="tab-PUT" class="btn-put" onclick="switchTab('PUT')">PUT</button>
+    <button id="tab-DELETE" class="btn-delete" onclick="switchTab('DELETE')">DELETE</button>
+</div>
+
+<!-- Страница GET -->
+<div id="page-GET">
+    <button class="btn-submit" onclick="handleGet()">Отправить запрос</button>
+</div>
+
+<!-- Страница POST -->
+<div id="page-POST" class="hidden">
+    <div class="fields">
+        <input id="post-pulpit" type="text" placeholder="Pulpit">
+        <input id="post-pulpitName" type="text" placeholder="PulpitName">
+        <input id="post-faculty" type="text" placeholder="Faculty">
+    </div>
+    <button class="btn-submit" onclick="handlePost()">Отправить запрос</button>
+</div>
+
+<!-- Страница PUT -->
+<div id="page-PUT" class="hidden">
+    <div class="fields">
+        <input id="put-pulpit" type="text" placeholder="Pulpit (введите код для поиска)" oninput="lookupPulpitForPut()">
+        <input id="put-pulpitName" type="text" placeholder="PulpitName">
+        <input id="put-faculty" type="text" placeholder="Faculty">
+    </div>
+    <button class="btn-submit" onclick="handlePut()">Отправить запрос</button>
+</div>
+
+<!-- Страница DELETE -->
+<div id="page-DELETE" class="hidden">
+    <div class="fields">
+        <select id="del-select" onchange="onDeleteSelectChange()">
+            <option value="">-- Выберите кафедру (Pulpit) --</option>
+        </select>
+        <input id="del-pulpitName" type="text" placeholder="PulpitName" readonly>
+        <input id="del-faculty" type="text" placeholder="Faculty" readonly>
+    </div>
+    <button class="btn-submit" onclick="handleDelete()">Отправить запрос</button>
+</div>
+
+<pre id="result"></pre>
+
+<script>
+    const resultEl = document.getElementById('result');
+    const tabs = ['GET', 'POST', 'PUT', 'DELETE'];
+    let putLookupSeq = 0;
+
+    function showOutput(data, isError = false) {
+        resultEl.classList.toggle('error', isError);
+        if (typeof data === 'string') {
+            resultEl.textContent = isError ? 'Ошибка: ' + data : data;
+        } else {
+            resultEl.textContent = JSON.stringify(data, null, 2);
+        }
+    }
+
+    function clearOutput() {
+        resultEl.classList.remove('error');
+        resultEl.textContent = '';
+    }
+
+    function switchTab(tab) {
+        clearOutput();
+        for (const t of tabs) {
+            document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+            document.getElementById('page-' + t).classList.toggle('hidden', t !== tab);
+        }
+        if (tab === 'DELETE') {
+            loadDeleteList();
+        }
+    }
+
+    async function apiFetch(url, options = {}) {
+        const res = await fetch(url, options);
+        const text = await res.text();
+        let data = text;
+        try { data = text ? JSON.parse(text) : null; } catch {}
+
+        if (!res.ok) {
+            const errMsg = (data && (data.error || data.message)) || text || `HTTP ${res.status}`;
+            throw new Error(typeof errMsg === 'string' ? errMsg : JSON.stringify(errMsg));
+        }
+        return data;
+    }
+
+    async function handleGet() {
+        clearOutput();
+        try
+        {
+            const data = await apiFetch('/api/pulpits');
+            showOutput(data);
+        }
+        catch (err)
+        {
+            showOutput(err.message, true);
+        }
+    }
+
+    async function handlePost() {
+        clearOutput();
+        const body = {
+            PULPIT: document.getElementById('post-pulpit').value.trim(),
+            PULPIT_NAME: document.getElementById('post-pulpitName').value.trim(),
+            FACULTY: document.getElementById('post-faculty').value.trim()
+        };
+        try {
+            const data = await apiFetch('/api/pulpits', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            showOutput(data);
+        } catch (err) {
+            showOutput(err.message, true);
+        }
+    }
+
+    async function lookupPulpitForPut() {
+        const code = document.getElementById('put-pulpit').value.trim();
+        const nameInput = document.getElementById('put-pulpitName');
+        const facultyInput = document.getElementById('put-faculty');
+
+        if (!code) {
+            nameInput.value = '';
+            facultyInput.value = '';
+            clearOutput();
+            return;
+        }
+
+        const seq = ++putLookupSeq;
+        try {
+            const list = await apiFetch('/api/pulpits');
+            if (seq !== putLookupSeq) return;
+
+            const found = Array.isArray(list)
+                ? list.find(p => String(p.PULPIT).trim() === code)
+                : null;
+
+            if (!found) {
+                nameInput.value = '';
+                facultyInput.value = '';
+                showOutput(`Кафедра "${code}" не найдена`, true);
+                return;
+            }
+
+            nameInput.value = (found.PULPIT_NAME || '').trim();
+            facultyInput.value = (found.FACULTY || '').trim();
+            clearOutput();
+        } catch (err) {
+            if (seq === putLookupSeq) showOutput(err.message, true);
+        }
+    }
+
+    async function handlePut() {
+        clearOutput();
+        const body = {
+            PULPIT: document.getElementById('put-pulpit').value.trim(),
+            PULPIT_NAME: document.getElementById('put-pulpitName').value.trim(),
+            FACULTY: document.getElementById('put-faculty').value.trim()
+        };
+        try {
+            const data = await apiFetch('/api/pulpits', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            if (data && data.rowsAffected !== undefined) {
+                const count = Array.isArray(data.rowsAffected) ? data.rowsAffected[0] : data.rowsAffected;
+                showOutput(`Затронуто строк: ${count}`);
+            } else {
+                showOutput(data);
+            }
+        } catch (err) {
+            showOutput(err.message, true);
+        }
+    }
+
+    async function loadDeleteList() {
+        const select = document.getElementById('del-select');
+        document.getElementById('del-pulpitName').value = '';
+        document.getElementById('del-faculty').value = '';
+
+        try {
+            const list = await apiFetch('/api/pulpits');
+            select.innerHTML = '<option value="">-- Выберите кафедру (Pulpit) --</option>';
+            if (Array.isArray(list)) {
+                for (const p of list) {
+                    const code = String(p.PULPIT).trim();
+                    const opt = document.createElement('option');
+                    opt.value = code;
+                    opt.textContent = code;
+                    select.appendChild(opt);
+                }
+            }
+        } catch (err) {
+            showOutput(err.message, true);
+        }
+    }
+
+    async function onDeleteSelectChange() {
+        clearOutput();
+        const code = document.getElementById('del-select').value;
+        const nInput = document.getElementById('del-pulpitName');
+        const fInput = document.getElementById('del-faculty');
+
+        if (!code) {
+            nInput.value = '';
+            fInput.value = '';
+            return;
+        }
+
+        try {
+            const list = await apiFetch('/api/pulpits');
+            const found = Array.isArray(list)
+                ? list.find(p => String(p.PULPIT).trim() === code)
+                : null;
+
+            if (!found) {
+                showOutput(`Кафедра "${code}" не найдена`, true);
+                return;
+            }
+            nInput.value = (found.PULPIT_NAME || '').trim();
+            fInput.value = (found.FACULTY || '').trim();
+        } catch (err) {
+            showOutput(err.message, true);
+        }
+    }
+
+    async function handleDelete() {
+        clearOutput();
+        const code = document.getElementById('del-select').value.trim();
+        if (!code) {
+            showOutput('Выберите кафедру из списка', true);
+            return;
+        }
+        try {
+            const data = await apiFetch('/api/pulpits/' + encodeURIComponent(code), {
+                method: 'DELETE'
+            });
+            await loadDeleteList();
+            showOutput(data);
+        } catch (err) {
+            showOutput(err.message, true);
+        }
+    }
+</script>
+</body>
+</html>
