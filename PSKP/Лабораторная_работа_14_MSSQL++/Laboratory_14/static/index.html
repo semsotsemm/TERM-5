@@ -87,12 +87,10 @@
     <button id="tab-DELETE" class="btn-delete" onclick="switchTab('DELETE')">DELETE</button>
 </div>
 
-<!-- Страница GET -->
 <div id="page-GET">
     <button class="btn-submit" onclick="handleGet()">Отправить запрос</button>
 </div>
 
-<!-- Страница POST -->
 <div id="page-POST" class="hidden">
     <div class="fields">
         <input id="post-pulpit" type="text" placeholder="Pulpit">
@@ -102,20 +100,20 @@
     <button class="btn-submit" onclick="handlePost()">Отправить запрос</button>
 </div>
 
-<!-- Страница PUT -->
 <div id="page-PUT" class="hidden">
     <div class="fields">
-        <input id="put-pulpit" type="text" placeholder="Pulpit (введите код для поиска)" oninput="lookupPulpitForPut()">
+        <select id="put-select" onchange="onPulpitSelectChange('put')">
+            <option value="">-- Выберите кафедру (Pulpit) --</option>
+        </select>
         <input id="put-pulpitName" type="text" placeholder="PulpitName">
         <input id="put-faculty" type="text" placeholder="Faculty">
     </div>
     <button class="btn-submit" onclick="handlePut()">Отправить запрос</button>
 </div>
 
-<!-- Страница DELETE -->
 <div id="page-DELETE" class="hidden">
     <div class="fields">
-        <select id="del-select" onchange="onDeleteSelectChange()">
+        <select id="del-select" onchange="onPulpitSelectChange('del')">
             <option value="">-- Выберите кафедру (Pulpit) --</option>
         </select>
         <input id="del-pulpitName" type="text" placeholder="PulpitName" readonly>
@@ -129,30 +127,41 @@
 <script>
     const resultEl = document.getElementById('result');
     const tabs = ['GET', 'POST', 'PUT', 'DELETE'];
-    let putLookupSeq = 0;
 
-    function showOutput(data, isError = false) {
+    function showOutput(data, isError = false)
+    {
         resultEl.classList.toggle('error', isError);
-        if (typeof data === 'string') {
+        if (typeof data === 'string')
+        {
             resultEl.textContent = isError ? 'Ошибка: ' + data : data;
-        } else {
+        }
+        else
+        {
             resultEl.textContent = JSON.stringify(data, null, 2);
         }
     }
 
-    function clearOutput() {
+    function clearOutput()
+    {
         resultEl.classList.remove('error');
         resultEl.textContent = '';
     }
 
-    function switchTab(tab) {
+    function switchTab(tab)
+    {
         clearOutput();
-        for (const t of tabs) {
+        for (const t of tabs)
+        {
             document.getElementById('tab-' + t).classList.toggle('active', t === tab);
             document.getElementById('page-' + t).classList.toggle('hidden', t !== tab);
         }
-        if (tab === 'DELETE') {
-            loadDeleteList();
+        if (tab === 'PUT')
+        {
+            loadPulpitOptions('put');
+        }
+        else if (tab === 'DELETE')
+        {
+            loadPulpitOptions('del');
         }
     }
 
@@ -160,13 +169,71 @@
         const res = await fetch(url, options);
         const text = await res.text();
         let data = text;
-        try { data = text ? JSON.parse(text) : null; } catch {}
+        try
+        {
+            data = text ? JSON.parse(text) : null;
+        }
+        catch
+        {
 
-        if (!res.ok) {
+        }
+
+        if (!res.ok || (data && typeof data === 'object' && data.error))
+        {
             const errMsg = (data && (data.error || data.message)) || text || `HTTP ${res.status}`;
             throw new Error(typeof errMsg === 'string' ? errMsg : JSON.stringify(errMsg));
         }
         return data;
+    }
+
+    async function loadPulpitOptions(prefix) {
+        const select = document.getElementById(prefix + '-select');
+        document.getElementById(prefix + '-pulpitName').value = '';
+        document.getElementById(prefix + '-faculty').value = '';
+
+        try
+        {
+            const list = await apiFetch('/api/pulpits');
+            select.innerHTML = '<option value="">-- Выберите кафедру (Pulpit) --</option>';
+            if (Array.isArray(list))
+            {
+                for (const p of list)
+                {
+                    const code = String(p.PULPIT).trim();
+                    const opt = document.createElement('option');
+                    opt.value = code;
+                    opt.textContent = code;
+                    select.appendChild(opt);
+                }
+            }
+        }
+        catch (err)
+        {
+            showOutput(err.message, true);
+        }
+    }
+
+    async function onPulpitSelectChange(prefix) {
+        clearOutput();
+        const code = document.getElementById(prefix + '-select').value;
+        const nameInput = document.getElementById(prefix + '-pulpitName');
+        const facultyInput = document.getElementById(prefix + '-faculty');
+
+        if (!code) {
+            nameInput.value = '';
+            facultyInput.value = '';
+            return;
+        }
+
+        try {
+            const pulpit = await apiFetch('/api/pulpits/' + encodeURIComponent(code));
+            nameInput.value = (pulpit.PULPIT_NAME || '').trim();
+            facultyInput.value = (pulpit.FACULTY || '').trim();
+        } catch (err) {
+            nameInput.value = '';
+            facultyInput.value = '';
+            showOutput(err.message, true);
+        }
     }
 
     async function handleGet() {
@@ -189,7 +256,8 @@
             PULPIT_NAME: document.getElementById('post-pulpitName').value.trim(),
             FACULTY: document.getElementById('post-faculty').value.trim()
         };
-        try {
+        try
+        {
             const data = await apiFetch('/api/pulpits', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -201,46 +269,15 @@
         }
     }
 
-    async function lookupPulpitForPut() {
-        const code = document.getElementById('put-pulpit').value.trim();
-        const nameInput = document.getElementById('put-pulpitName');
-        const facultyInput = document.getElementById('put-faculty');
-
-        if (!code) {
-            nameInput.value = '';
-            facultyInput.value = '';
-            clearOutput();
-            return;
-        }
-
-        const seq = ++putLookupSeq;
-        try {
-            const list = await apiFetch('/api/pulpits');
-            if (seq !== putLookupSeq) return;
-
-            const found = Array.isArray(list)
-                ? list.find(p => String(p.PULPIT).trim() === code)
-                : null;
-
-            if (!found) {
-                nameInput.value = '';
-                facultyInput.value = '';
-                showOutput(`Кафедра "${code}" не найдена`, true);
-                return;
-            }
-
-            nameInput.value = (found.PULPIT_NAME || '').trim();
-            facultyInput.value = (found.FACULTY || '').trim();
-            clearOutput();
-        } catch (err) {
-            if (seq === putLookupSeq) showOutput(err.message, true);
-        }
-    }
-
     async function handlePut() {
         clearOutput();
+        const code = document.getElementById('put-select').value.trim();
+        if (!code) {
+            showOutput('Выберите кафедру из списка', true);
+            return;
+        }
         const body = {
-            PULPIT: document.getElementById('put-pulpit').value.trim(),
+            PULPIT: code,
             PULPIT_NAME: document.getElementById('put-pulpitName').value.trim(),
             FACULTY: document.getElementById('put-faculty').value.trim()
         };
@@ -250,63 +287,7 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(body)
             });
-            if (data && data.rowsAffected !== undefined) {
-                const count = Array.isArray(data.rowsAffected) ? data.rowsAffected[0] : data.rowsAffected;
-                showOutput(`Затронуто строк: ${count}`);
-            } else {
-                showOutput(data);
-            }
-        } catch (err) {
-            showOutput(err.message, true);
-        }
-    }
-
-    async function loadDeleteList() {
-        const select = document.getElementById('del-select');
-        document.getElementById('del-pulpitName').value = '';
-        document.getElementById('del-faculty').value = '';
-
-        try {
-            const list = await apiFetch('/api/pulpits');
-            select.innerHTML = '<option value="">-- Выберите кафедру (Pulpit) --</option>';
-            if (Array.isArray(list)) {
-                for (const p of list) {
-                    const code = String(p.PULPIT).trim();
-                    const opt = document.createElement('option');
-                    opt.value = code;
-                    opt.textContent = code;
-                    select.appendChild(opt);
-                }
-            }
-        } catch (err) {
-            showOutput(err.message, true);
-        }
-    }
-
-    async function onDeleteSelectChange() {
-        clearOutput();
-        const code = document.getElementById('del-select').value;
-        const nInput = document.getElementById('del-pulpitName');
-        const fInput = document.getElementById('del-faculty');
-
-        if (!code) {
-            nInput.value = '';
-            fInput.value = '';
-            return;
-        }
-
-        try {
-            const list = await apiFetch('/api/pulpits');
-            const found = Array.isArray(list)
-                ? list.find(p => String(p.PULPIT).trim() === code)
-                : null;
-
-            if (!found) {
-                showOutput(`Кафедра "${code}" не найдена`, true);
-                return;
-            }
-            nInput.value = (found.PULPIT_NAME || '').trim();
-            fInput.value = (found.FACULTY || '').trim();
+            showOutput(data);
         } catch (err) {
             showOutput(err.message, true);
         }
@@ -323,7 +304,7 @@
             const data = await apiFetch('/api/pulpits/' + encodeURIComponent(code), {
                 method: 'DELETE'
             });
-            await loadDeleteList();
+            await loadPulpitOptions('del');
             showOutput(data);
         } catch (err) {
             showOutput(err.message, true);

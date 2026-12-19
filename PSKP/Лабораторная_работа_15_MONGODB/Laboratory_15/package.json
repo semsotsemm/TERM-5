@@ -1,0 +1,11 @@
+{
+  "name": "laboratory-15-mongodb",
+  "version": "1.0.0",
+  "main": "15-01.js",
+  "scripts": {
+    "start": "node 15-01.js"
+  },
+  "dependencies": {
+    "mongodb": "^6.16.0"
+  }
+}
