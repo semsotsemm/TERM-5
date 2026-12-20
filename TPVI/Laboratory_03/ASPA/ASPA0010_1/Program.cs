@@ -1,17 +1,22 @@
-using Microsoft.AspNetCore.Hosting.Builder;
+using ResultsAuthenticate;
+using ResultsCollection;
 
 public partial class Program
 {
-    private static void Main(string[] args)
+    private static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
 
-        builder.Services.AddControllersWithViews();
-        builder.Services.AddEndpointsApiExplorer();
-        builder.Services.AddSwaggerGen();
+        builder.Services.AddControllersWithViews(); // Маршрутизация по контроллерам, преобразование c#->json-c#, обработка .cshtml
+        builder.Services.AddEndpointsApiExplorer(); // Таблица маршрутизации ([uri | method | input])
+        builder.Services.AddSwaggerGen(); // Перевод таблицы в json для openapi
+        builder.Services.AddTransient<IResultsService, ResultsCollection.Results>();
+        builder.Services.AddResultsAuthenticate();
 
 
         var app = builder.Build();
+
+        await app.Services.SeedResultsUsersAsync();
 
         if (!app.Environment.IsDevelopment())
         {
@@ -20,10 +25,11 @@ public partial class Program
         }
 
         app.UseHttpsRedirection();
-        app.UseRouting();
+        app.UseRouting(); // Разбор uri, нахождение контроллера 
         app.UseSwagger();
         app.UseSwaggerUI();
 
+        app.UseAuthentication(); 
         app.UseAuthorization();
 
         app.MapStaticAssets();

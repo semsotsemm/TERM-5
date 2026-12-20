@@ -1,3 +1,5 @@
 <Solution>
   <Project Path="ASPA0010_1/ASPA0010_1.csproj" />
+  <Project Path="ResultsAuthenticate/ResultsAuthenticate.csproj" Id="b1671c83-a5c6-4957-ac69-b2dd0eb4f3a4" />
+  <Project Path="ResultsCollection/ResultsCollection.csproj" Id="60e4c74f-14a7-44ba-9b96-6590fcf1a539" />
 </Solution>
