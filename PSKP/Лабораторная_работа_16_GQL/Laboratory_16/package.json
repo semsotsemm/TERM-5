@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "graphql": "^17.1.0",
+    "mssql": "^12.8.9"
+  }
+}

@@ -1,23 +1,36 @@
-class DbcClient
-{
-    constructor(config)
-    {
-        this.connection_config = config;
-        this.connection_pool = null;
-    }
+const gql = require('graphql');
 
-    async AddNewObject(table_name, new_object)
-    {
-        return true;
+const schema = gql.buildSchema(`
+    type FacultyObject {
+        FACULTY: String!
+        FACULTY_NAME: String!
     }
+    
+    type TeacherObject { 
+        TEACHER: String!
+        TEACHER_NAME: String!
+        PULPIT: String!
+    }
+    
+    type PulpitObject {
+        PULPIT: String!
+        PULPIT_NAME: String!
+        FACULTY: String!
+    }
+    
+    type SubjectObject {
+        SUBJECT: String!
+        SUBJECT_NAME: String!
+        PULPIT: String!
+    }
+    
+    type Query {
+        getFaculties(faculty: String): [FacultyObject]
+        getTeachers(teacher: String): [TeacherObject]
+        getPulpits(pulpit: String): [PulpitObject]
+        getSubjects(subject: String): [SubjectObject]
+    }
+`);
 
-    async UpdateObject()
-    {
-        return true;
-    }
 
-    async DeleteObject()
-    {
-        return true;
-    }
-}
+module.exports = schema;
