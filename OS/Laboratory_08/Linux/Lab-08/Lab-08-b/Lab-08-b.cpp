@@ -40,8 +40,7 @@ int main()
         munmap(block_address, reserved_memory);
         return 1;
     }
-    cout << "[Этап 2] Для второй половины (128 страниц) по адресу " << second_part_address
-        << " установлены права PROT_READ | PROT_WRITE.\n";
+    cout << "[Этап 2] Для второй половины (128 страниц) по адресу " << second_part_address << " установлены права PROT_READ | PROT_WRITE.\n";
     cout << "Нажмите Enter для продолжения...\n";
     cin.get();
 

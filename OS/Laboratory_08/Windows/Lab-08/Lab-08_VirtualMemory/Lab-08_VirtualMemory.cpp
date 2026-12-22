@@ -8,9 +8,9 @@ using namespace std;
 const int RAM_SIZE = 1024;
 const int SWAP_SIZE = 2048;
 const int PAGE_SIZE = 32;
-const int RAM_FRAMES = RAM_SIZE / PAGE_SIZE;       // 32 кадра в ОЗУ
-const int SWAP_FRAMES = SWAP_SIZE / PAGE_SIZE;     // 64 кадра в файле подкачки
-const int PAGES_PER_THREAD = RAM_SIZE / PAGE_SIZE; // 32 виртуальные страницы на поток
+const int RAM_FRAMES = RAM_SIZE / PAGE_SIZE;       
+const int SWAP_FRAMES = SWAP_SIZE / PAGE_SIZE;     
+const int PAGES_PER_THREAD = RAM_SIZE / PAGE_SIZE; 
 const int THREAD_COUNT = 10;
 const int CYCLE_TIME_MS = 1000;
 
@@ -331,13 +331,7 @@ void PrintStatistics(ULONGLONG app_time_ms, bool is_final)
 		cout << "ПРОМЕЖУТОЧНАЯ СТАТИСТИКА (время работы приложения: " << app_time_ms << " мс)\n";
 	}
 	cout << "=========================================================================================\n";
-	cout << left << setw(8) << "Поток"
-		<< setw(12) << "Статус"
-		<< setw(14) << "ОЗУ (эл.)"
-		<< setw(15) << "Swap (эл.)"
-		<< setw(12) << "Промахи"
-		<< setw(14) << "Работа (мс)"
-		<< setw(14) << "Обмен (мс)" << '\n';
+	cout << left << setw(8) << "Поток" << setw(12) << "Статус" << setw(14) << "ОЗУ (эл.)" << setw(15) << "Swap (эл.)" << setw(12) << "Промахи" << setw(14) << "Работа (мс)" << setw(14) << "Обмен (мс)" << '\n';
 	cout << "-----------------------------------------------------------------------------------------\n";
 
 	int total_ram = 0;
@@ -368,19 +362,11 @@ void PrintStatistics(ULONGLONG app_time_ms, bool is_final)
 		total_swap += swap_used;
 		total_faults += threads_data[i].page_faults;
 
-		cout << left << setw(8) << i + 1
-			<< setw(12) << (threads_data[i].finished ? "Завершён" : "Активен")
-			<< setw(14) << ram_used
-			<< setw(15) << swap_used
-			<< setw(12) << threads_data[i].page_faults
-			<< setw(14) << threads_data[i].work_time_ms
-			<< setw(14) << threads_data[i].swap_time_ms << '\n';
+		cout << left << setw(8) << i + 1 << setw(12) << (threads_data[i].finished ? "Завершён" : "Активен") << setw(14) << ram_used << setw(15) << swap_used << setw(12) << threads_data[i].page_faults << setw(14) << threads_data[i].work_time_ms << setw(14) << threads_data[i].swap_time_ms << '\n';
 	}
 
 	cout << "-----------------------------------------------------------------------------------------\n";
-	cout << "Всего занято в ОЗУ: " << total_ram << " / " << RAM_SIZE
-		<< " | В Swap: " << total_swap << " / " << SWAP_SIZE
-		<< " | Всего промахов: " << total_faults << '\n';
+	cout << "Всего занято в ОЗУ: " << total_ram << " / " << RAM_SIZE << " | В Swap: " << total_swap << " / " << SWAP_SIZE << " | Всего промахов: " << total_faults << '\n';
 	cout << "=========================================================================================\n";
 }
 
@@ -394,10 +380,9 @@ DWORD WINAPI ThreadWorker(LPVOID param)
 
 		ULONGLONG cycle_start = GetTickCount64();
 
-		// Обращение к случайной своей странице (проверка преобразования адресов и подкачки)
 		AccessRandomPage(id);
 
-		// Выбор действия с вероятностями 40% / 40% / 20%
+		// Выбор действия 
 		int action = GetRandom(1, 100);
 		if (action <= 40)
 		{
@@ -464,7 +449,7 @@ int main()
 			page_tables[i][p] = { false, false, -1 };
 		}
 
-		// Стартовое выделение разных объёмов памяти для каждого потока (64-160 элементов)
+		// выделение памяти
 		AllocateMemory(i, GetRandom(64, 160), false);
 
 		thread_handles[i] = CreateThread(NULL, 0, ThreadWorker, &thread_ids[i], 0, NULL);
@@ -475,7 +460,7 @@ int main()
 	ULONGLONG app_start_time = GetTickCount64();
 	ULONGLONG last_stat_time = app_start_time;
 
-	// Планировщик: в каждый момент времени активен ровно один случайный поток
+	// Планировщик
 	while (true)
 	{
 		int active_threads[THREAD_COUNT];
