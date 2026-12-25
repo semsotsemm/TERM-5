@@ -1,0 +1,11 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Lab-09-async/Lab-09-async.vcxproj" Id="5c55117d-5bb2-4157-ac95-57f5e8f90acd" />
+  <Project Path="Lab-09-mf/Lab-09-mf.vcxproj" Id="f4a9c2e1-7b3d-4c8a-9e52-1d6f8a0b3c4e" />
+  <Project Path="Lab-09a/Lab-09a.vcxproj" Id="b991b0be-ed8c-4a77-bef3-9925ca11e822" />
+  <Project Path="Lab-09b/Lab-09b.vcxproj" Id="98275c3d-9908-499a-a953-f6b6178b3c95" />
+  <Project Path="Lab-09c/Lab-09c.vcxproj" Id="ea881082-20bb-4fd3-aa67-89ea386b655f" />
+</Solution>

@@ -382,7 +382,6 @@ DWORD WINAPI ThreadWorker(LPVOID param)
 
 		AccessRandomPage(id);
 
-		// Выбор действия 
 		int action = GetRandom(1, 100);
 		if (action <= 40)
 		{
@@ -424,7 +423,6 @@ int main()
 	setlocale(LC_CTYPE, "Russian");
 	srand(static_cast<unsigned int>(time(NULL)));
 
-	// Инициализация таблиц кадров и страниц
 	for (int i = 0; i < RAM_FRAMES; i++)
 	{
 		ram_frames[i] = { false, -1, -1, 0 };
@@ -449,7 +447,6 @@ int main()
 			page_tables[i][p] = { false, false, -1 };
 		}
 
-		// выделение памяти
 		AllocateMemory(i, GetRandom(64, 160), false);
 
 		thread_handles[i] = CreateThread(NULL, 0, ThreadWorker, &thread_ids[i], 0, NULL);
@@ -460,7 +457,6 @@ int main()
 	ULONGLONG app_start_time = GetTickCount64();
 	ULONGLONG last_stat_time = app_start_time;
 
-	// Планировщик
 	while (true)
 	{
 		int active_threads[THREAD_COUNT];
