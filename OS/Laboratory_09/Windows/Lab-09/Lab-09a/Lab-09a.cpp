@@ -34,7 +34,6 @@ const char* GetShortFileName(LPCSTR file_path)
 
 bool IsTextFile(HANDLE file_handle)
 {
-    // Сбрасываем указатель в начало файла перед проверкой
     LARGE_INTEGER start_pos = {};
     if (!SetFilePointerEx(file_handle, start_pos, NULL, FILE_BEGIN))
     {
@@ -51,7 +50,6 @@ bool IsTextFile(HANDLE file_handle)
         {
             unsigned char byte = buffer[i];
 
-            // Нулевой байт или управляющие символы у бинарника
             if (byte == 0x00)
             {
                 return false;
@@ -63,7 +61,6 @@ bool IsTextFile(HANDLE file_handle)
         }
     }
 
-    // Возвращаем указатель в начало для последующего чтения
     return SetFilePointerEx(file_handle, start_pos, NULL, FILE_BEGIN) != FALSE;
 }
 
@@ -141,9 +138,6 @@ void PrintInfo(LPSTR FileName)
     case FILE_TYPE_PIPE:
         cout << "Канал или сокет (FILE_TYPE_PIPE)\n";
         break;
-    case FILE_TYPE_REMOTE:
-        cout << "Удалённый файл (FILE_TYPE_REMOTE)\n";
-        break;
     default:
         cout << "Неизвестный тип (FILE_TYPE_UNKNOWN)\n";
         break;
@@ -163,37 +157,52 @@ void PrintInfo(LPSTR FileName)
     }
 
 
-    // Проверка, является ли файл исполняемым бинарным
     DWORD binary_type = 0;
     if (GetBinaryTypeA(FileName, &binary_type))
     {
         cout << "Бинарный файл: Да (";
         switch (binary_type)
         {
-        case SCS_32BIT_BINARY:
-            cout << "32-битное приложение Windows";
-            break;
-        case SCS_64BIT_BINARY:
-            cout << "64-битное приложение Windows";
-            break;
-        case SCS_DOS_BINARY:
-            cout << "Приложение MS-DOS";
-            break;
-        case SCS_WOW_BINARY:
-            cout << "16-битное приложение Windows";
-            break;
-        case SCS_PIF_BINARY:
-            cout << "PIF-файл MS-DOS";
-            break;
-        case SCS_POSIX_BINARY:
-            cout << "Приложение POSIX";
-            break;
-        case SCS_OS216_BINARY:
-            cout << "16-битное приложение OS/2";
-            break;
-        default:
-            cout << "Неизвестный бинарный тип";
-            break;
+            case SCS_32BIT_BINARY:
+            {
+                cout << "32-битное приложение Windows";
+                break;
+            }
+            case SCS_64BIT_BINARY:
+            {
+                cout << "64-битное приложение Windows";
+                break;
+            }
+            case SCS_DOS_BINARY:
+            {
+                cout << "Приложение MS-DOS";
+                break;
+            }
+            case SCS_WOW_BINARY:
+            {
+                cout << "16-битное приложение Windows";
+                break;
+            }
+            case SCS_PIF_BINARY:
+            {
+                cout << "PIF-файл MS-DOS";
+                break;
+            }
+            case SCS_POSIX_BINARY:
+            {
+                cout << "Приложение POSIX";
+                break;
+            }
+            case SCS_OS216_BINARY:
+            {
+                cout << "16-битное приложение OS/2";
+                break;
+            }
+            default:
+            {
+                cout << "Неизвестный бинарный тип";
+                break;
+            }
         }
         cout << ")\n";
     }
@@ -214,28 +223,6 @@ void PrintText(LPSTR FileName)
         cerr << "Ошибка PrintText: не указано имя файла.\n";
         return;
     }
-
-    DWORD file_attributes = GetFileAttributesA(FileName);
-    if (file_attributes == INVALID_FILE_ATTRIBUTES)
-    {
-        cerr << "Ошибка доступа к файлу: " << GetLastError() << '\n';
-        return;
-    }
-    if (file_attributes & FILE_ATTRIBUTE_DIRECTORY)
-    {
-        cerr << "Ошибка PrintText: указанный путь является каталогом.\n";
-        return;
-    }
-
-
-    // Сразу отсеиваем исполняемые бинарные файлы
-    DWORD binary_type = 0;
-    if (GetBinaryTypeA(FileName, &binary_type))
-    {
-        cout << "\nФайл не является текстовым.\n";
-        return;
-    }
-
 
     HANDLE file_handle = CreateFileA(
         FileName,
@@ -262,7 +249,6 @@ void PrintText(LPSTR FileName)
     }
 
 
-    // Построчное/блочное чтение и вывод содержимого текстового файла
     cout << "\nСодержимое файла:\n";
     const DWORD buffer_size = 4096;
     char buffer[buffer_size];
