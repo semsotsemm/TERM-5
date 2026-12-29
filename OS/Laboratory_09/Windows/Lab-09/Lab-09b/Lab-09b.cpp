@@ -12,10 +12,8 @@ struct RowBounds
 };
 
 
-// Глобальные переменные для хранения дескриптора и буферов файла
 HANDLE global_file_handle = INVALID_HANDLE_VALUE;
 char* file_buffer = NULL;
-char* temp_buffer = NULL;
 DWORD buffer_capacity = 0;
 
 RowBounds* row_bounds = NULL;
@@ -36,12 +34,9 @@ bool EnsureBufferCapacity(DWORD required_size)
     }
 
     char* new_file_buffer = new (nothrow) char[new_capacity];
-    char* new_temp_buffer = new (nothrow) char[new_capacity];
-    if (new_file_buffer == NULL || new_temp_buffer == NULL)
+    if (new_file_buffer == NULL)
     {
-        delete[] new_file_buffer;
-        delete[] new_temp_buffer;
-        cerr << "Ошибка выделения памяти под буферы.\n";
+        cerr << "Ошибка выделения памяти под буфер чтения.\n";
         return false;
     }
 
@@ -50,10 +45,8 @@ bool EnsureBufferCapacity(DWORD required_size)
         memcpy(new_file_buffer, file_buffer, buffer_capacity);
         delete[] file_buffer;
     }
-    delete[] temp_buffer;
 
     file_buffer = new_file_buffer;
-    temp_buffer = new_temp_buffer;
     buffer_capacity = new_capacity;
     return true;
 }
@@ -91,10 +84,10 @@ bool EnsureRowBoundsCapacity(INT required_rows)
 }
 
 
-bool ReadFileToBuffer(HANDLE file_handle, DWORD& total_bytes_read)
+bool ReadFileToBuffer(DWORD& total_bytes_read)
 {
     LARGE_INTEGER file_size;
-    if (!GetFileSizeEx(file_handle, &file_size))
+    if (!GetFileSizeEx(global_file_handle, &file_size))
     {
         cerr << "Ошибка получения размера файла: " << GetLastError() << '\n';
         return false;
@@ -107,7 +100,7 @@ bool ReadFileToBuffer(HANDLE file_handle, DWORD& total_bytes_read)
     }
 
     LARGE_INTEGER start_pos = {};
-    if (!SetFilePointerEx(file_handle, start_pos, NULL, FILE_BEGIN))
+    if (!SetFilePointerEx(global_file_handle, start_pos, NULL, FILE_BEGIN))
     {
         cerr << "Ошибка установки указателя файла: " << GetLastError() << '\n';
         return false;
@@ -116,7 +109,7 @@ bool ReadFileToBuffer(HANDLE file_handle, DWORD& total_bytes_read)
     total_bytes_read = 0;
     if (bytes_to_read > 0)
     {
-        if (!ReadFile(file_handle, file_buffer, bytes_to_read, &total_bytes_read, NULL))
+        if (!ReadFile(global_file_handle, file_buffer, bytes_to_read, &total_bytes_read, NULL))
         {
             cerr << "Ошибка чтения файла: " << GetLastError() << '\n';
             return false;
@@ -128,7 +121,6 @@ bool ReadFileToBuffer(HANDLE file_handle, DWORD& total_bytes_read)
 }
 
 
-// Разбивает содержимое file_buffer на строки и возвращает их количество
 INT ParseRows(DWORD data_size)
 {
     INT row_count = 0;
@@ -167,29 +159,17 @@ INT ParseRows(DWORD data_size)
 }
 
 
-bool WriteBufferToFile(HANDLE file_handle, const char* data, DWORD data_size)
+bool WriteBytes(const char* data, DWORD data_size)
 {
-    LARGE_INTEGER start_pos = {};
-    if (!SetFilePointerEx(file_handle, start_pos, NULL, FILE_BEGIN))
+    if (data_size == 0)
     {
-        cerr << "Ошибка установки указателя файла: " << GetLastError() << '\n';
-        return false;
+        return true;
     }
 
     DWORD bytes_written = 0;
-    if (data_size > 0)
+    if (!WriteFile(global_file_handle, data, data_size, &bytes_written, NULL) || bytes_written != data_size)
     {
-        if (!WriteFile(file_handle, data, data_size, &bytes_written, NULL) || bytes_written != data_size)
-        {
-            cerr << "Ошибка записи в файл: " << GetLastError() << '\n';
-            return false;
-        }
-    }
-
-    // Обрезаем файл по новой длине на случай уменьшения размера
-    if (!SetEndOfFile(file_handle))
-    {
-        cerr << "Ошибка установки конца файла: " << GetLastError() << '\n';
+        cerr << "Ошибка записи в файл: " << GetLastError() << '\n';
         return false;
     }
 
@@ -211,7 +191,6 @@ BOOL OpenFile(LPSTR filePath)
         return FALSE;
     }
 
-
     HANDLE file_handle = CreateFileA(
         filePath,
         GENERIC_READ | GENERIC_WRITE,
@@ -228,8 +207,6 @@ BOOL OpenFile(LPSTR filePath)
         return FALSE;
     }
 
-
-    // Динамическое выделение глобальных буферов под размер файла
     LARGE_INTEGER file_size;
     DWORD initial_capacity = 4096;
     if (GetFileSizeEx(file_handle, &file_size))
@@ -253,11 +230,11 @@ BOOL OpenFile(LPSTR filePath)
 }
 
 
-BOOL AddRow(HANDLE hFile, LPSTR row, INT pos)
+BOOL AddRow(LPSTR row, INT pos)
 {
-    if (global_file_handle == INVALID_HANDLE_VALUE || hFile != global_file_handle)
+    if (global_file_handle == INVALID_HANDLE_VALUE)
     {
-        cerr << "Ошибка AddRow: файл не открыт или передан неверный дескриптор.\n";
+        cerr << "Ошибка AddRow: файл не открыт.\n";
         return FALSE;
     }
 
@@ -267,9 +244,8 @@ BOOL AddRow(HANDLE hFile, LPSTR row, INT pos)
         return FALSE;
     }
 
-
     DWORD data_size = 0;
-    if (!ReadFileToBuffer(hFile, data_size))
+    if (!ReadFileToBuffer(data_size))
     {
         return FALSE;
     }
@@ -280,8 +256,6 @@ BOOL AddRow(HANDLE hFile, LPSTR row, INT pos)
         return FALSE;
     }
 
-
-    // Определяем индекс вставки (0-based)
     INT insert_index = -1;
     if (pos == 0)
     {
@@ -301,39 +275,36 @@ BOOL AddRow(HANDLE hFile, LPSTR row, INT pos)
         return FALSE;
     }
 
+    DWORD insert_offset = (insert_index < row_count) ? row_bounds[insert_index].start : data_size;
+
+    LARGE_INTEGER seek_pos = {};
+    seek_pos.QuadPart = static_cast<LONGLONG>(insert_offset);
+    if (!SetFilePointerEx(global_file_handle, seek_pos, NULL, FILE_BEGIN))
+    {
+        cerr << "Ошибка установки указателя файла: " << GetLastError() << '\n';
+        return FALSE;
+    }
+
+    const char* newline = "\r\n";
+    if (insert_index == row_count && data_size > 0 && file_buffer[data_size - 1] != '\n')
+    {
+        if (!WriteBytes(newline, 2))
+        {
+            return FALSE;
+        }
+    }
 
     DWORD new_row_len = static_cast<DWORD>(strlen(row));
-    DWORD required_size = data_size + new_row_len + static_cast<DWORD>(row_count) * 2 + 16;
-    if (!EnsureBufferCapacity(required_size))
+    if (!WriteBytes(row, new_row_len) ||
+        !WriteBytes(newline, 2) ||
+        !WriteBytes(file_buffer + insert_offset, data_size - insert_offset))
     {
         return FALSE;
     }
 
-
-    // Собираем новое содержимое файла в temp_buffer
-    DWORD out_pos = 0;
-    for (INT i = 0; i <= row_count; i++)
+    if (!SetEndOfFile(global_file_handle))
     {
-        if (i == insert_index)
-        {
-            memcpy(temp_buffer + out_pos, row, new_row_len);
-            out_pos += new_row_len;
-            temp_buffer[out_pos++] = '\r';
-            temp_buffer[out_pos++] = '\n';
-        }
-
-        if (i < row_count)
-        {
-            DWORD len = row_bounds[i].end - row_bounds[i].start;
-            memcpy(temp_buffer + out_pos, file_buffer + row_bounds[i].start, len);
-            out_pos += len;
-            temp_buffer[out_pos++] = '\r';
-            temp_buffer[out_pos++] = '\n';
-        }
-    }
-
-    if (!WriteBufferToFile(hFile, temp_buffer, out_pos))
-    {
+        cerr << "Ошибка установки конца файла: " << GetLastError() << '\n';
         return FALSE;
     }
 
@@ -342,17 +313,16 @@ BOOL AddRow(HANDLE hFile, LPSTR row, INT pos)
 }
 
 
-BOOL RemRow(HANDLE hFile, INT pos)
+BOOL RemRow(INT pos)
 {
-    if (global_file_handle == INVALID_HANDLE_VALUE || hFile != global_file_handle)
+    if (global_file_handle == INVALID_HANDLE_VALUE)
     {
-        cerr << "Ошибка RemRow: файл не открыт или передан неверный дескриптор.\n";
+        cerr << "Ошибка RemRow: файл не открыт.\n";
         return FALSE;
     }
 
-
     DWORD data_size = 0;
-    if (!ReadFileToBuffer(hFile, data_size))
+    if (!ReadFileToBuffer(data_size))
     {
         return FALSE;
     }
@@ -364,8 +334,6 @@ BOOL RemRow(HANDLE hFile, INT pos)
         return FALSE;
     }
 
-
-    // Определяем индекс удаляемой строки (0-based)
     INT remove_index = -1;
     if (pos == 0)
     {
@@ -385,24 +353,25 @@ BOOL RemRow(HANDLE hFile, INT pos)
         return FALSE;
     }
 
+    DWORD remove_start = row_bounds[remove_index].start;
+    DWORD tail_start = (remove_index + 1 < row_count) ? row_bounds[remove_index + 1].start : data_size;
 
-    DWORD out_pos = 0;
-    for (INT i = 0; i < row_count; i++)
+    LARGE_INTEGER seek_pos = {};
+    seek_pos.QuadPart = static_cast<LONGLONG>(remove_start);
+    if (!SetFilePointerEx(global_file_handle, seek_pos, NULL, FILE_BEGIN))
     {
-        if (i == remove_index)
-        {
-            continue;
-        }
-
-        DWORD len = row_bounds[i].end - row_bounds[i].start;
-        memcpy(temp_buffer + out_pos, file_buffer + row_bounds[i].start, len);
-        out_pos += len;
-        temp_buffer[out_pos++] = '\r';
-        temp_buffer[out_pos++] = '\n';
+        cerr << "Ошибка установки указателя файла: " << GetLastError() << '\n';
+        return FALSE;
     }
 
-    if (!WriteBufferToFile(hFile, temp_buffer, out_pos))
+    if (!WriteBytes(file_buffer + tail_start, data_size - tail_start))
     {
+        return FALSE;
+    }
+
+    if (!SetEndOfFile(global_file_handle))
+    {
+        cerr << "Ошибка установки конца файла: " << GetLastError() << '\n';
         return FALSE;
     }
 
@@ -411,17 +380,16 @@ BOOL RemRow(HANDLE hFile, INT pos)
 }
 
 
-BOOL PrintRow(HANDLE hFile, INT pos)
+BOOL PrintRow(INT pos)
 {
-    if (global_file_handle == INVALID_HANDLE_VALUE || hFile != global_file_handle)
+    if (global_file_handle == INVALID_HANDLE_VALUE)
     {
-        cerr << "Ошибка PrintRow: файл не открыт или передан неверный дескриптор.\n";
+        cerr << "Ошибка PrintRow: файл не открыт.\n";
         return FALSE;
     }
 
-
     DWORD data_size = 0;
-    if (!ReadFileToBuffer(hFile, data_size))
+    if (!ReadFileToBuffer(data_size))
     {
         return FALSE;
     }
@@ -432,7 +400,6 @@ BOOL PrintRow(HANDLE hFile, INT pos)
         cerr << "Ошибка PrintRow: файл пуст.\n";
         return FALSE;
     }
-
 
     INT target_index = -1;
     if (pos == 0)
@@ -453,7 +420,6 @@ BOOL PrintRow(HANDLE hFile, INT pos)
         return FALSE;
     }
 
-
     DWORD len = row_bounds[target_index].end - row_bounds[target_index].start;
     cout << "Строка " << (target_index + 1) << ": ";
     cout.write(file_buffer + row_bounds[target_index].start, len);
@@ -463,17 +429,16 @@ BOOL PrintRow(HANDLE hFile, INT pos)
 }
 
 
-BOOL PrintRows(HANDLE hFile)
+BOOL PrintRows()
 {
-    if (global_file_handle == INVALID_HANDLE_VALUE || hFile != global_file_handle)
+    if (global_file_handle == INVALID_HANDLE_VALUE)
     {
-        cerr << "Ошибка PrintRows: файл не открыт или передан неверный дескриптор.\n";
+        cerr << "Ошибка PrintRows: файл не открыт.\n";
         return FALSE;
     }
 
-
     DWORD data_size = 0;
-    if (!ReadFileToBuffer(hFile, data_size))
+    if (!ReadFileToBuffer(data_size))
     {
         return FALSE;
     }
@@ -503,15 +468,15 @@ BOOL PrintRows(HANDLE hFile)
 }
 
 
-BOOL CloseFile(HANDLE hFile)
+BOOL CloseFile()
 {
-    if (global_file_handle == INVALID_HANDLE_VALUE || hFile != global_file_handle)
+    if (global_file_handle == INVALID_HANDLE_VALUE)
     {
-        cerr << "Ошибка CloseFile: файл не открыт или передан неверный дескриптор.\n";
+        cerr << "Ошибка CloseFile: файл не открыт.\n";
         return FALSE;
     }
 
-    if (!CloseHandle(hFile))
+    if (!CloseHandle(global_file_handle))
     {
         cerr << "Ошибка закрытия дескриптора файла: " << GetLastError() << '\n';
         return FALSE;
@@ -519,13 +484,8 @@ BOOL CloseFile(HANDLE hFile)
 
     global_file_handle = INVALID_HANDLE_VALUE;
 
-
-    // Освобождение всех динамически выделенных глобальных буферов
     delete[] file_buffer;
     file_buffer = NULL;
-
-    delete[] temp_buffer;
-    temp_buffer = NULL;
     buffer_capacity = 0;
 
     delete[] row_bounds;
@@ -558,7 +518,6 @@ int main()
     SetConsoleCP(1251);
     SetConsoleOutputCP(1251);
     setlocale(LC_CTYPE, "Russian");
-
 
     const DWORD input_buffer_size = 1024;
     char path_input[input_buffer_size];
@@ -615,7 +574,7 @@ int main()
                 break;
             }
 
-            AddRow(global_file_handle, row_input, pos);
+            AddRow(row_input, pos);
             break;
         }
 
@@ -624,7 +583,7 @@ int main()
             INT pos = 0;
             if (ReadInt("Введите позицию (0 - первая, -1 - последняя, >0 - номер строки): ", pos))
             {
-                RemRow(global_file_handle, pos);
+                RemRow(pos);
             }
             break;
         }
@@ -634,23 +593,23 @@ int main()
             INT pos = 0;
             if (ReadInt("Введите позицию (0 - первая, -1 - последняя, >0 - номер строки): ", pos))
             {
-                PrintRow(global_file_handle, pos);
+                PrintRow(pos);
             }
             break;
         }
 
         case 5:
-            PrintRows(global_file_handle);
+            PrintRows();
             break;
 
         case 6:
-            CloseFile(global_file_handle);
+            CloseFile();
             break;
 
         case 0:
             if (global_file_handle != INVALID_HANDLE_VALUE)
             {
-                CloseFile(global_file_handle);
+                CloseFile();
             }
             cout << "Выход из программы.\n";
             break;
