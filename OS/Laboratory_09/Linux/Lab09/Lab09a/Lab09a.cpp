@@ -56,7 +56,6 @@ bool IsTextFile(int file_descriptor)
         {
             unsigned char byte = buffer[i];
 
-            // Нулевой байт и непечатные управляющие символы указывают на нетекстовый файл
             if (byte == 0x00)
             {
                 return false;
@@ -73,7 +72,6 @@ bool IsTextFile(int file_descriptor)
         return false;
     }
 
-    // Возвращаем смещение в начало файла для последующего вывода
     return lseek(file_descriptor, 0, SEEK_SET) != -1;
 }
 
@@ -87,7 +85,6 @@ void PrintInfo(char* FileName)
     }
 
 
-    // Используем statx для получения базовых метаданных и времени создания (btime)
     struct statx file_stat;
     if (statx(AT_FDCWD, FileName, AT_SYMLINK_NOFOLLOW, STATX_BASIC_STATS | STATX_BTIME, &file_stat) == -1)
     {
@@ -99,7 +96,6 @@ void PrintInfo(char* FileName)
     cout << "Имя файла: " << GetShortFileName(FileName) << '\n';
 
 
-    // Размер файла в двоичных (1024) и десятичных (1000) единицах
     double size_in_bytes = static_cast<double>(file_stat.stx_size);
     cout << fixed << setprecision(2);
     cout << "Размер файла:\n";
@@ -110,7 +106,6 @@ void PrintInfo(char* FileName)
     cout << "  " << size_in_bytes / (1000.0 * 1000.0) << " МБ\n";
 
 
-    // Системный тип файла в Linux
     cout << "Тип файла: ";
     if (S_ISREG(file_stat.stx_mode))
     {
@@ -146,7 +141,6 @@ void PrintInfo(char* FileName)
     }
 
 
-    // Временные метки файла
     if (file_stat.stx_mask & STATX_BTIME)
     {
         PrintFormattedTime("Время создания: ", static_cast<time_t>(file_stat.stx_btime.tv_sec));
@@ -199,7 +193,6 @@ void PrintText(char* FileName)
     }
 
 
-    // Блочное чтение и вывод содержимого файла
     cout << "\nСодержимое файла:\n";
     const size_t buffer_size = 4096;
     char buffer[buffer_size];

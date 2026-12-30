@@ -37,7 +37,7 @@ string WideToConsole(const wchar_t* text, int length = -1)
 bool PrintDirectoryContents(const wstring& dir_path)
 {
     wstring search_pattern = dir_path;
-    if (!search_pattern.empty() && search_pattern.back() != L'\\' && search_pattern.back() != L'/')
+    if (!search_pattern.empty() && search_pattern.back() != L'\\')
     {
         search_pattern += L'\\';
     }

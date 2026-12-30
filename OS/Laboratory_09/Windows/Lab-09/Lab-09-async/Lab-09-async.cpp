@@ -103,7 +103,6 @@ void PrintProgressBar(bool force_update = false)
 }
 
 
-// Сбрасывает буферы на диск, закрывает дескрипторы и освобождает память 
 void FinishCopyTask(FileCopyContext* ctx, bool completed_fully)
 {
     if (ctx->dst_handle != INVALID_HANDLE_VALUE)

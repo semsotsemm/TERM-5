@@ -86,7 +86,6 @@ void PrintInfo(LPSTR FileName)
     }
 
 
-    // Открытие файла для чтения метаданных
     HANDLE file_handle = CreateFileA(
         FileName,
         GENERIC_READ,

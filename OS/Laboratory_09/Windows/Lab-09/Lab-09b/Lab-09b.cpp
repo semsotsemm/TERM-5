@@ -295,9 +295,7 @@ BOOL AddRow(LPSTR row, INT pos)
     }
 
     DWORD new_row_len = static_cast<DWORD>(strlen(row));
-    if (!WriteBytes(row, new_row_len) ||
-        !WriteBytes(newline, 2) ||
-        !WriteBytes(file_buffer + insert_offset, data_size - insert_offset))
+    if (!WriteBytes(row, new_row_len) || !WriteBytes(newline, 2) || !WriteBytes(file_buffer + insert_offset, data_size - insert_offset))
     {
         return FALSE;
     }

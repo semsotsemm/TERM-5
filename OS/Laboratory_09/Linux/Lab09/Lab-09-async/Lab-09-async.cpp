@@ -15,8 +15,8 @@
 using namespace std;
 
 
-const size_t BLOCK_SIZE = 64 * 1024; // Размер блока копирования: 64 КиБ
-const int MAX_CONCURRENT_FILES = 4;  // Одновременно копируется 4 файла (в диапазоне 3-5)
+const size_t BLOCK_SIZE = 64 * 1024; 
+const int MAX_CONCURRENT_FILES = 4; 
 
 
 struct FileEntry
@@ -39,7 +39,6 @@ struct CopyContext
 };
 
 
-// Глобальное состояние процесса копирования
 volatile sig_atomic_t stop_requested = 0;
 vector<CopyContext*> active_tasks;
 size_t completed_files_count = 0;
@@ -58,7 +57,6 @@ unsigned long long GetTickMs()
 }
 
 
-// Обработчик Ctrl+C (SIGINT): выставляет флаг остановки без аварийного завершения
 void SignalHandler(int signal_num)
 {
     if (signal_num == SIGINT || signal_num == SIGTERM)
@@ -105,7 +103,6 @@ void PrintProgressBar(bool force_update = false)
 }
 
 
-// Сбрасывает буферы на диск, закрывает дескрипторы и освобождает память задачи
 void FinishCopyTask(CopyContext* ctx, bool completed_fully)
 {
     if (ctx->dst_fd != -1)
@@ -183,7 +180,6 @@ bool OnReadComplete(CopyContext* ctx, int err_code, ssize_t bytes_transferred)
         return true;
     }
 
-    // При Ctrl+C не запускаем новую запись, а корректно сохраняем уже записанные блоки
     if (stop_requested != 0)
     {
         FinishCopyTask(ctx, false);
@@ -219,7 +215,6 @@ bool OnWriteComplete(CopyContext* ctx, int err_code, ssize_t bytes_transferred)
         return true;
     }
 
-    // При Ctrl+C сохраняем частично скопированный файл и закрываем его
     if (stop_requested != 0)
     {
         FinishCopyTask(ctx, false);
@@ -256,7 +251,6 @@ void StartFileCopy(const FileEntry& entry, const string& src_dir, const string& 
         return;
     }
 
-    // Пустые файлы сразу считаем скопированными
     if (entry.size == 0)
     {
         fsync(dst_fd);
@@ -323,7 +317,6 @@ bool CollectFiles(const string& src_dir, vector<FileEntry>& file_list)
             continue;
         }
 
-        // Копируем только обычные файлы
         if (!S_ISREG(item_stat.st_mode))
         {
             continue;
@@ -367,7 +360,6 @@ int main(int argc, char* argv[])
     }
 
 
-    // Проверка существования каталога-источника
     struct stat src_stat;
     if (stat(src_dir.c_str(), &src_stat) == -1 || !S_ISDIR(src_stat.st_mode))
     {
@@ -376,7 +368,6 @@ int main(int argc, char* argv[])
     }
 
 
-    // Проверка или создание каталога-приёмника
     struct stat dst_stat;
     if (stat(dst_dir.c_str(), &dst_stat) == -1)
     {
@@ -409,7 +400,6 @@ int main(int argc, char* argv[])
     total_files_count = file_list.size();
 
 
-    // Регистрация обработчика Ctrl+C (без SA_RESTART, чтобы сразу прерывать ожидание)
     struct sigaction sa;
     memset(&sa, 0, sizeof(sa));
     sa.sa_handler = SignalHandler;
@@ -424,7 +414,6 @@ int main(int argc, char* argv[])
 
     size_t next_file_index = 0;
 
-    // Основной неблокирующий цикл: поддерживает до MAX_CONCURRENT_FILES активных операций POSIX AIO
     while ((next_file_index < file_list.size() && stop_requested == 0) || !active_tasks.empty())
     {
         while (stop_requested == 0 &&
@@ -440,7 +429,6 @@ int main(int argc, char* argv[])
             continue;
         }
 
-        // Ожидаем завершения хотя бы одной асинхронной операции (таймаут 50 мс)
         const struct aiocb* aio_list[MAX_CONCURRENT_FILES];
         int count = static_cast<int>(active_tasks.size());
         for (int i = 0; i < count; i++)
@@ -453,7 +441,6 @@ int main(int argc, char* argv[])
         timeout.tv_nsec = 50 * 1000 * 1000;
         aio_suspend(aio_list, count, &timeout);
 
-        // Проверяем статусы активных операций и вызываем обработчики завершения
         for (size_t i = 0; i < active_tasks.size(); )
         {
             CopyContext* ctx = active_tasks[i];

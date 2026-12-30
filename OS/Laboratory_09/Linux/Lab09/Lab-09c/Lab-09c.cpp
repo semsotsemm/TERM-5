@@ -25,7 +25,6 @@ bool PrintDirectoryContents(const char* dir_path)
     struct dirent* entry = nullptr;
     while ((entry = readdir(dir_stream)) != nullptr)
     {
-        // Пропускаем служебные ссылки на текущий и родительский каталоги
         if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0)
         {
             continue;
@@ -83,7 +82,6 @@ void PrintEventInfo(const struct inotify_event* event)
             first = false;
         };
 
-    // Все события, входящие в IN_ALL_EVENTS, а также системные флаги ядра
     if (mask & IN_ACCESS)        PrintFlag("Чтение (IN_ACCESS)");
     if (mask & IN_ATTRIB)        PrintFlag("Изменение метаданных (IN_ATTRIB)");
     if (mask & IN_CLOSE_WRITE)   PrintFlag("Закрыт после записи (IN_CLOSE_WRITE)");
@@ -129,7 +127,6 @@ int main(int argc, char* argv[])
     const char* dir_path = argv[1];
 
 
-    // Проверка существования каталога
     struct stat dir_stat;
     if (stat(dir_path, &dir_stat) == -1)
     {

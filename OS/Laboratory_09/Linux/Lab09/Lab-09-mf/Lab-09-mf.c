@@ -15,11 +15,9 @@ MODULE_DESCRIPTION("Lab-09-mf: File creation and deletion monitor");
 MODULE_VERSION("1.0");
 
 
-// Извлечение указателя на struct dentry из регистров процессора с учётом версии ядра
 static struct dentry* GetDentryFromRegs(struct pt_regs* regs)
 {
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 12, 0)
-    // В ядрах >= 5.12 dentry передаётся 3-м аргументом (после mnt_idmap/user_namespace и dir)
 #if defined(CONFIG_X86_64)
     return (struct dentry*)regs->dx;
 #elif defined(CONFIG_ARM64)
@@ -28,7 +26,6 @@ static struct dentry* GetDentryFromRegs(struct pt_regs* regs)
     return NULL;
 #endif
 #else
-    // В ядрах < 5.12 dentry передаётся 2-м аргументом (после dir)
 #if defined(CONFIG_X86_64)
     return (struct dentry*)regs->si;
 #elif defined(CONFIG_ARM64)
@@ -40,7 +37,6 @@ static struct dentry* GetDentryFromRegs(struct pt_regs* regs)
 }
 
 
-// Извлечение dentry для security_inode_create(dir, dentry, mode) — 2-й аргумент
 static struct dentry* GetCreateDentryFromRegs(struct pt_regs* regs)
 {
 #if defined(CONFIG_X86_64)
@@ -105,7 +101,6 @@ static int PreVfsUnlink(struct kprobe* probe, struct pt_regs* regs)
 }
 
 
-// Описатели точек перехвата kprobe
 static struct kprobe create_probe = {
     .symbol_name = "security_inode_create",
     .pre_handler = PreVfsCreate
